@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/jaggx/docplan/resources/schema/v1.json",
+  "title": "DocPlan instructions, format version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "operations"],
+  "properties": {
+    "version": { "const": 1 },
+    "options": { "$ref": "#/definitions/options" },
+    "operations": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/setValue" },
+          { "$ref": "#/definitions/setImage" },
+          { "$ref": "#/definitions/cloneBlock" },
+          { "$ref": "#/definitions/deleteBlock" },
+          { "$ref": "#/definitions/setTable" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "name": { "type": "string", "minLength": 1 },
+    "limit": { "type": "integer", "minimum": 1 },
+    "hexColor": { "type": "string", "pattern": "^[0-9A-Fa-f]{6}$" },
+    "dimension": {
+      "oneOf": [
+        { "type": "integer", "minimum": 1 },
+        { "type": "string", "pattern": "^(\\d+(\\.\\d+)?([Cc][Mm]|[Mm][Mm]|[Ii][Nn]|[Pp][Tt]|[Pp][Cc]|[Pp][Xx]|%|[Ee][Mm]|[Ee][Xx])?|[Aa][Uu][Tt][Oo])$" }
+      ]
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "macroOpening": { "type": "string", "minLength": 1 },
+        "macroClosing": { "type": "string", "minLength": 1 },
+        "escape": { "type": "boolean" }
+      }
+    },
+    "setValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name", "value"],
+      "properties": {
+        "op": { "const": "setValue" },
+        "name": { "$ref": "#/definitions/name" },
+        "value": { "type": ["string", "number", "boolean", "null"] },
+        "limit": { "$ref": "#/definitions/limit" }
+      }
+    },
+    "setImage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name", "src"],
+      "properties": {
+        "op": { "const": "setImage" },
+        "name": { "$ref": "#/definitions/name" },
+        "src": {
+          "type": "string",
+          "pattern": "^data:image/(png|jpeg|gif|bmp|x-wmf|wmf|x-emf|emf);base64,"
+        },
+        "width": { "$ref": "#/definitions/dimension" },
+        "height": { "$ref": "#/definitions/dimension" },
+        "ratio": { "type": "boolean" },
+        "limit": { "$ref": "#/definitions/limit" }
+      }
+    },
+    "cloneBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name", "count"],
+      "properties": {
+        "op": { "const": "cloneBlock" },
+        "name": { "$ref": "#/definitions/name" },
+        "count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "deleteBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name"],
+      "properties": {
+        "op": { "const": "deleteBlock" },
+        "name": { "$ref": "#/definitions/name" }
+      }
+    },
+    "setTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "name", "table"],
+      "properties": {
+        "op": { "const": "setTable" },
+        "name": { "$ref": "#/definitions/name" },
+        "table": { "$ref": "#/definitions/table" }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows"],
+      "properties": {
+        "style": {
+          "oneOf": [
+            { "type": "string" },
+            { "$ref": "#/definitions/tableStyle" }
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/row" }
+        }
+      }
+    },
+    "tableStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "borderSize": { "type": "integer" },
+        "borderColor": { "$ref": "#/definitions/hexColor" },
+        "width": { "type": "integer" },
+        "unit": { "enum": ["auto", "pct", "dxa"] },
+        "alignment": { "enum": ["start", "center", "end"] },
+        "cellMargin": { "type": "integer" },
+        "layout": { "enum": ["fixed", "autofit"] }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cells"],
+      "properties": {
+        "cells": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "type": "string" },
+              { "$ref": "#/definitions/cell" }
+            ]
+          }
+        },
+        "height": { "type": "integer" },
+        "header": { "type": "boolean" }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content"],
+      "properties": {
+        "content": {
+          "oneOf": [
+            { "type": "string" },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/definitions/run" }
+            }
+          ]
+        },
+        "alignment": { "enum": ["start", "center", "end", "both"] },
+        "bgColor": { "$ref": "#/definitions/hexColor" },
+        "valign": { "enum": ["top", "center", "bottom"] },
+        "colspan": { "type": "integer", "minimum": 1 },
+        "rowspan": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string" },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "underline": { "type": "boolean" },
+        "size": { "type": "number", "exclusiveMinimum": 0 },
+        "color": { "$ref": "#/definitions/hexColor" },
+        "font": { "type": "string" }
+      }
+    }
+  }
+}

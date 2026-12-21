@@ -1,0 +1,65 @@
+{
+    "name": "jaggx/docplan",
+    "description": "Record PHPWord TemplateProcessor operations as JSON and replay them later.",
+    "type": "library",
+    "keywords": [
+        "PHPWord",
+        "word",
+        "docx",
+        "OOXML",
+        "Office Open XML",
+        "WordprocessingML",
+        "template",
+        "template processor",
+        "document generation",
+        "json",
+        "serialization",
+        "deferred rendering"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-json": "*",
+        "ext-zip": "*",
+        "phpoffice/phpword": "^1.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Jaggx\\DocPlan\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest --parallel",
+        "types": "pest --type-coverage --min=100",
+        "analyse": "phpstan analyse",
+        "lint": "pint --test",
+        "ci": [
+            "@lint",
+            "@analyse",
+            "@test",
+            "@types"
+        ],
+        "bench": "php benchmarks/tables.php"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require-dev": {
+        "justinrainbow/json-schema": "^6.16",
+        "laravel/pint": "^1.33",
+        "pestphp/pest": "^4",
+        "pestphp/pest-plugin-type-coverage": "^4",
+        "phpstan/phpstan": "^2",
+        "phpstan/phpstan-strict-rules": "^2"
+    }
+}

@@ -1,0 +1,253 @@
+<?php
+
+declare(strict_types=1);
+
+use Jaggx\DocPlan\Instructions\InvalidField;
+use Jaggx\DocPlan\Instructions\Table\CellPlacement;
+use Jaggx\DocPlan\Instructions\Table\CellSpec;
+use Jaggx\DocPlan\Instructions\Table\RowSpec;
+use Jaggx\DocPlan\Instructions\Table\RunSpec;
+use Jaggx\DocPlan\Instructions\Table\TableSpec;
+use Jaggx\DocPlan\Instructions\Table\TableStyle;
+
+/**
+ * @param  list<CellSpec>  ...$cells
+ */
+function tableRow(CellSpec ...$cells): RowSpec
+{
+    return new RowSpec(array_values($cells));
+}
+
+/**
+ * @param  list<list<CellPlacement>>  $layout
+ * @return list<list<string>>
+ */
+function describeLayout(array $layout): array
+{
+    return array_map(
+        fn(array $row): array => array_map(
+            fn(CellPlacement $p): string => sprintf('%s %s col%d', $p->cell->content, $p->merge->name, $p->column),
+            $row,
+        ),
+        $layout,
+    );
+}
+
+it('lays out a plain grid', function (): void {
+    $table = new TableSpec(null, [], [
+        tableRow(new CellSpec('a'), new CellSpec('b'), new CellSpec('c')),
+        tableRow(new CellSpec('d'), new CellSpec('e'), new CellSpec('f')),
+    ]);
+
+    $layout = $table->layout();
+
+    expect($layout)->toHaveCount(2)
+        ->and($layout[0])->toHaveCount(3)
+        ->and($table->columnCount())->toBe(3)
+        ->and(describeLayout($layout))->toBe([
+            ['a None col0', 'b None col1', 'c None col2'],
+            ['d None col0', 'e None col1', 'f None col2'],
+        ]);
+});
+
+it('expands rowspan into continuation cells', function (): void {
+    $table = new TableSpec(null, [], [
+        tableRow(new CellSpec('A', rowspan: 2), new CellSpec('B')),
+        tableRow(new CellSpec('C')),
+    ]);
+
+    expect(describeLayout($table->layout()))->toBe([
+        ['A Restart col0', 'B None col1'],
+        ['A Continue col0', 'C None col1'],
+    ]);
+});
+
+it('handles colspan with rowspan', function (): void {
+    $table = new TableSpec(null, [], [
+        tableRow(new CellSpec('A', colspan: 2, rowspan: 2), new CellSpec('B')),
+        tableRow(new CellSpec('C')),
+    ]);
+
+    expect(describeLayout($table->layout()))->toBe([
+        ['A Restart col0', 'B None col2'],
+        ['A Continue col0', 'C None col2'],
+    ])->and($table->columnCount())->toBe(3);
+});
+
+it('handles a rowspan cell in the middle of a row', function (): void {
+    $table = new TableSpec(null, [], [
+        tableRow(new CellSpec('A'), new CellSpec('B', rowspan: 3), new CellSpec('C')),
+        tableRow(new CellSpec('D'), new CellSpec('E')),
+        tableRow(new CellSpec('F'), new CellSpec('G')),
+    ]);
+
+    expect(describeLayout($table->layout()))->toBe([
+        ['A None col0', 'B Restart col1', 'C None col2'],
+        ['D None col0', 'B Continue col1', 'E None col2'],
+        ['F None col0', 'B Continue col1', 'G None col2'],
+    ]);
+});
+
+it('rejects ragged rows', function (): void {
+    new TableSpec(null, [], [
+        tableRow(new CellSpec('A'), new CellSpec('B')),
+        tableRow(new CellSpec('C')),
+    ]);
+})->throws(InvalidArgumentException::class, 'row 1 spans 1 columns, expected 2');
+
+it('rejects a colspan cell overlapping a rowspan', function (): void {
+    new TableSpec(null, [], [
+        tableRow(new CellSpec('A'), new CellSpec('B', rowspan: 2)),
+        tableRow(new CellSpec('C', colspan: 2)),
+    ]);
+})->throws(InvalidArgumentException::class, 'row 1 cell overlaps a rowspan');
+
+it('rejects an overlap with a rowspan from two rows up', function (): void {
+    new TableSpec(null, [], [
+        tableRow(new CellSpec('A'), new CellSpec('B', rowspan: 3)),
+        tableRow(new CellSpec('C')),
+        tableRow(new CellSpec('E', colspan: 2)),
+    ]);
+})->throws(InvalidArgumentException::class, 'row 2 cell overlaps a rowspan');
+
+it('rejects width mismatch with columns', function (): void {
+    new TableSpec(null, [100, 100, 100], [
+        tableRow(new CellSpec('A'), new CellSpec('B')),
+    ]);
+})->throws(InvalidArgumentException::class, 'row 0 spans 2 columns, expected 3');
+
+it('rejects rowspan past the last row', function (): void {
+    new TableSpec(null, [], [
+        tableRow(new CellSpec('A', rowspan: 2)),
+    ]);
+})->throws(InvalidArgumentException::class, 'rowspan exceeds table rows');
+
+it('reports grid errors against the rows field', function (): void {
+    try {
+        new TableSpec(null, [], [tableRow(new CellSpec('A', rowspan: 2))]);
+    } catch (InvalidField $e) {
+        expect($e->field)->toBe('rows')
+            ->and($e->reason)->toBe('rowspan exceeds table rows')
+            ->and($e->getMessage())->toBe('rows: rowspan exceeds table rows');
+
+        return;
+    }
+
+    throw new LogicException('Expected InvalidField');
+});
+
+it('reports the field and reason of a cell error', function (): void {
+    try {
+        new CellSpec('x', alignment: 'middle');
+    } catch (InvalidField $e) {
+        expect($e->field)->toBe('alignment')
+            ->and($e->reason)->toBe('must be one of start, center, end, both')
+            ->and($e->getMessage())->toBe('alignment: must be one of start, center, end, both');
+
+        return;
+    }
+
+    throw new LogicException('Expected InvalidField');
+});
+
+it('validates enums and colours', function (Closure $make, string $field): void {
+    try {
+        $make();
+    } catch (InvalidField $e) {
+        expect($e->field)->toBe($field);
+
+        return;
+    }
+
+    throw new LogicException('Expected InvalidField');
+})->with([
+    'cell alignment' => [fn() => new CellSpec('x', alignment: 'left'), 'alignment'],
+    'cell valign' => [fn() => new CellSpec('x', valign: 'middle'), 'valign'],
+    'cell bgColor' => [fn() => new CellSpec('x', bgColor: '#FFF'), 'bgColor'],
+    'cell colspan' => [fn() => new CellSpec('x', colspan: 0), 'colspan'],
+    'cell rowspan' => [fn() => new CellSpec('x', rowspan: 0), 'rowspan'],
+    'empty runs' => [fn() => new CellSpec([]), 'content'],
+    'non-run content' => [fn() => new CellSpec(['text']), 'content'],
+    'non-list runs' => [fn() => new CellSpec(['a' => new RunSpec('x')]), 'content'],
+    'run colour' => [fn() => new RunSpec('x', color: 'red'), 'color'],
+    'run size zero' => [fn() => new RunSpec('x', size: 0), 'size'],
+    'run size negative' => [fn() => new RunSpec('x', size: -1.5), 'size'],
+    'style unit' => [fn() => new TableStyle(unit: 'px'), 'unit'],
+    'style alignment' => [fn() => new TableStyle(alignment: 'both'), 'alignment'],
+    'style layout' => [fn() => new TableStyle(layout: 'grid'), 'layout'],
+    'style borderColor' => [fn() => new TableStyle(borderColor: 'GG0000'), 'borderColor'],
+    'row without cells' => [fn() => new RowSpec([]), 'cells'],
+    'row with non-cells' => [fn() => new RowSpec(['x']), 'cells'],
+    'table without rows' => [fn() => new TableSpec(null, [], []), 'rows'],
+    'table with non-rows' => [fn() => new TableSpec(null, [], ['x']), 'rows'],
+    'column zero' => [fn() => new TableSpec(null, [0], [tableRow(new CellSpec('x'))]), 'columns'],
+    'columns not list' => [fn() => new TableSpec(null, ['a' => 100], [tableRow(new CellSpec('x'))]), 'columns'],
+]);
+
+it('accepts every valid enum value', function (): void {
+    foreach (['start', 'center', 'end', 'both'] as $alignment) {
+        expect((new CellSpec('x', alignment: $alignment))->alignment)->toBe($alignment);
+    }
+    foreach (['top', 'center', 'bottom'] as $valign) {
+        expect((new CellSpec('x', valign: $valign))->valign)->toBe($valign);
+    }
+    expect((new RunSpec('x', color: 'c00000', size: 10.5))->color)->toBe('c00000');
+});
+
+it('serializes compactly', function (): void {
+    expect((new CellSpec('x'))->toArray())->toBe('x')
+        ->and((new CellSpec('x', alignment: 'end'))->toArray())->toBe(['content' => 'x', 'alignment' => 'end'])
+        ->and((new RowSpec([new CellSpec('x')]))->toArray())->toBe(['cells' => ['x']])
+        ->and((new RowSpec([new CellSpec('x')], height: 400, header: true))->toArray())
+        ->toBe(['cells' => ['x'], 'height' => 400, 'header' => true]);
+});
+
+it('serializes cells with runs and spans', function (): void {
+    $cell = new CellSpec(
+        [new RunSpec('€ 10', bold: true, color: 'C00000'), new RunSpec('x')],
+        bgColor: 'F2F2F2',
+        valign: 'top',
+        colspan: 2,
+        rowspan: 3,
+    );
+
+    expect($cell->toArray())->toBe([
+        'content' => [['text' => '€ 10', 'bold' => true, 'color' => 'C00000'], ['text' => 'x']],
+        'bgColor' => 'F2F2F2',
+        'valign' => 'top',
+        'colspan' => 2,
+        'rowspan' => 3,
+    ])->and((new RunSpec('t', false, true, false, 9, '000000', 'Arial'))->toArray())->toBe([
+        'text' => 't', 'bold' => false, 'italic' => true, 'underline' => false,
+        'size' => 9, 'color' => '000000', 'font' => 'Arial',
+    ]);
+});
+
+it('serializes a whole table', function (): void {
+    $table = new TableSpec('Grid Table 4', [3000, 2000], [
+        new RowSpec([new CellSpec('a'), new CellSpec('b')], header: true),
+    ]);
+
+    expect($table->toArray())->toBe([
+        'style' => 'Grid Table 4',
+        'columns' => [3000, 2000],
+        'rows' => [['cells' => ['a', 'b'], 'header' => true]],
+    ]);
+
+    $styled = new TableSpec(
+        new TableStyle(1, 'C00000', 5000, 'pct', 'center', 80, 'fixed'),
+        [],
+        [tableRow(new CellSpec('a'))],
+    );
+
+    expect($styled->toArray())->toBe([
+        'style' => [
+            'borderSize' => 1, 'borderColor' => 'C00000', 'width' => 5000, 'unit' => 'pct',
+            'alignment' => 'center', 'cellMargin' => 80, 'layout' => 'fixed',
+        ],
+        'rows' => [['cells' => ['a']]],
+    ])->and((new TableSpec(new TableStyle(), [], [tableRow(new CellSpec('a'))]))->toArray())
+        ->toBe(['rows' => [['cells' => ['a']]]])
+        ->and((new TableSpec(null, [], [tableRow(new CellSpec('a'))]))->toArray())
+        ->toBe(['rows' => [['cells' => ['a']]]]);
+});
