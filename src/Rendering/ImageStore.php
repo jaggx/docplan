@@ -27,7 +27,9 @@ final class ImageStore
         }
         $directory = $baseDirectory . DIRECTORY_SEPARATOR . 'docplan-' . bin2hex(random_bytes(8));
         if (! @mkdir($directory, 0700) && ! is_dir($directory)) {
+            // @codeCoverageIgnoreStart
             throw new RuntimeException("Cannot create temporary directory {$directory}");
+            // @codeCoverageIgnoreEnd
         }
         $this->directory = $directory;
     }
@@ -49,14 +51,6 @@ final class ImageStore
         }
 
         return $this->files[$name];
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function paths(): array
-    {
-        return array_values($this->files);
     }
 
     public function cleanup(): void

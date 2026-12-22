@@ -119,6 +119,7 @@ final class InstructionsBuilder
         }
 
         $nestedKeys = [];
+        $nestedRowsByRow = [];
         foreach ($rows as $index => $row) {
             foreach ($row as $key => $value) {
                 if (! isset($blockKeys[$key]) || $value === null) {
@@ -127,7 +128,8 @@ final class InstructionsBuilder
                 if (! is_array($value) || ! array_is_list($value)) {
                     throw new InvalidArgumentException("rows[{$index}].{$key}: block key must hold a list of rows or null");
                 }
-                foreach (self::rows($value, "rows[{$index}].{$key}") as $nested) {
+                $nestedRowsByRow[$index][$key] = self::rows($value, "rows[{$index}].{$key}");
+                foreach ($nestedRowsByRow[$index][$key] as $nested) {
                     foreach (array_keys($nested) as $nestedKey) {
                         $nestedKeys[$key][$nestedKey] = true;
                     }
@@ -146,13 +148,7 @@ final class InstructionsBuilder
                     continue;
                 }
 
-                if ($value === null) {
-                    $this->cloneBlock("{$key}#{$i}", 0);
-
-                    continue;
-                }
-
-                $nestedRows = self::rows(self::list($value, "rows[{$index}].{$key}"), "rows[{$index}].{$key}");
+                $nestedRows = $nestedRowsByRow[$index][$key] ?? [];
                 $this->cloneBlock("{$key}#{$i}", count($nestedRows));
                 foreach ($nestedRows as $nestedIndex => $nested) {
                     foreach (array_keys($nestedKeys[$key] ?? []) as $nestedKey) {
@@ -197,18 +193,6 @@ final class InstructionsBuilder
             is_array($value) && array_is_list($value) && $nested => throw new InvalidArgumentException("{$path}: nesting deeper than one level is not supported"),
             default => throw new InvalidArgumentException("{$path}: unsupported value type"),
         };
-    }
-
-    /**
-     * @return array<mixed>
-     */
-    private static function list(mixed $value, string $path): array
-    {
-        if (! is_array($value) || ! array_is_list($value)) {
-            throw new InvalidArgumentException("{$path}: block key must hold a list of rows or null");
-        }
-
-        return $value;
     }
 
     /**

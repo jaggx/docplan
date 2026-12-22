@@ -71,3 +71,9 @@ it('saves to a temporary file', function (): void {
     expect(is_dir($dir))->toBeFalse();
     unlink($path);
 });
+
+it('exposes the template processor it rendered onto', function (): void {
+    $tp = new TemplateProcessor(fixture('values.docx'));
+
+    expect(new Renderer()->apply($tp, DocPlan::instructions()->build())->processor())->toBe($tp);
+});
