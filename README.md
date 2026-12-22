@@ -41,7 +41,7 @@ The JSON never references a template file; you choose the template when you rend
   fill operations. Keys missing from some rows are filled with `null`, so no `${photo#2}` placeholder leaks into
   the output.
 - **Tables, images and global state are handled for you.** Tables are described as data (spans, header rows, run
-  styles) and built on render. Images travel as validated data URIs; a repeated image is embedded once, and temp
+  styles, borders, margins and padding) and built on render. Images travel as validated data URIs; a repeated image is embedded once, and temp
   files are always cleaned up. Delimiter and escaping options are applied for the render only and restored
   afterwards, even when an operation throws.
 - **Same output as hand-written code.** A round-trip test checks that builder → JSON → renderer produces the same
@@ -139,6 +139,9 @@ bytes must match the declared MIME type. The full format is in [docs/SPEC.md](do
 
 - Block nesting is one level deep.
 - JSON integer fields must be JSON integers (`2`, not `2.0`), even though draft-07 `"integer"` accepts `2.0`.
+- Table background shading, first-row styles and table border line types are not supported: PHPWord 1.4 writes
+  invalid XML for the first two and ignores the third. Set shading and line types on cells instead. Floating table
+  position is not supported.
 
 ## Errors
 

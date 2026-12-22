@@ -20,6 +20,7 @@ use Jaggx\DocPlan\Instructions\Table\CellSpec;
 use Jaggx\DocPlan\Instructions\Table\RowSpec;
 use Jaggx\DocPlan\Instructions\Table\RunSpec;
 use Jaggx\DocPlan\Instructions\Table\TableSpec;
+use Jaggx\DocPlan\Instructions\Table\TableStyle;
 use Jaggx\DocPlan\Renderer;
 use Tests\Support\Docx;
 
@@ -73,6 +74,26 @@ function exampleInstructions(): Instructions
                     new CellSpec([new RunSpec('€ 10', true, color: 'C00000')], bgColor: 'F2F2F2'),
                 ]),
             ])),
+            new SetTable('styled', new TableSpec(
+                new TableStyle(
+                    borderSize: 4,
+                    borderColor: '000000',
+                    cellMargin: 80,
+                    borderTopSize: 12,
+                    borderInsideHColor: 'CCCCCC',
+                    cellMarginLeft: 120,
+                    cellSpacing: 20,
+                    indent: 240,
+                    bidiVisual: true,
+                ),
+                [2000, 2000],
+                [
+                    new RowSpec([
+                        new CellSpec('Total', borderBottomSize: 12, borderBottomStyle: 'double', paddingTop: 50, textDirection: 'btLr', noWrap: false),
+                        new CellSpec('€ 10', 'end'),
+                    ], 400, cantSplit: true, exactHeight: true),
+                ],
+            )),
         ],
     );
 }

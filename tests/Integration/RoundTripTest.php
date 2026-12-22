@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use PhpOffice\PhpWord\ComplexType\TblWidth as TblWidthComplexType;
 use PhpOffice\PhpWord\Element\Table as WordTable;
 use PhpOffice\PhpWord\Settings;
 use PhpOffice\PhpWord\TemplateProcessor;
 use Jaggx\DocPlan\Builder\Image;
 use Jaggx\DocPlan\Builder\Table;
+use Jaggx\DocPlan\Instructions\Table\CellSpec;
+use Jaggx\DocPlan\Instructions\Table\TableStyle;
 use Jaggx\DocPlan\Renderer;
 use Jaggx\DocPlan\DocPlan;
 use Tests\Support\Docx;
@@ -100,4 +103,66 @@ it('matches direct TemplateProcessor calls', function (): void {
         ->and($a->part('word/_rels/document.xml.rels'))->toBe($b->part('word/_rels/document.xml.rels'))
         ->and(mediaEntries($a))->toBe(mediaEntries($b))->not->toBeEmpty()
         ->and($a->part('[Content_Types].xml'))->toBe($b->part('[Content_Types].xml'));
+});
+
+it('matches direct PHPWord calls for styled tables', function (): void {
+    $base = tempnam(sys_get_temp_dir(), 'xtpl-rt');
+    expect($base)->not->toBeFalse();
+    $outA = $base . '-a.docx';
+    $outB = $base . '-b.docx';
+
+    try {
+        // Path A: producer -> JSON -> consumer.
+        $json = DocPlan::instructions()->table('summary', Table::make()
+            ->style(new TableStyle(
+                borderSize: 4,
+                cellMargin: 80,
+                borderTopSize: 12,
+                borderInsideHColor: 'FF0000',
+                cellMarginLeft: 200,
+                cellSpacing: 20,
+                indent: 240,
+                bidiVisual: true,
+            ))
+            ->columns(2000, 2000)
+            ->row([
+                new CellSpec('a', borderSize: 4, borderBottomStyle: 'double', paddingTop: 50, textDirection: 'btLr', noWrap: false),
+                new CellSpec('m', rowspan: 2, borderBottomSize: 12),
+            ], 400, cantSplit: true, exactHeight: true)
+            ->row(['b']))
+            ->toJson();
+        Renderer::render(fixture('table.docx'), $json, $outA);
+
+        // Path B: the same table built by hand, shorthand keys before per-side keys.
+        $table = new WordTable([
+            'borderSize' => 4,
+            'cellMargin' => 80,
+            'borderTopSize' => 12,
+            'borderInsideHColor' => 'FF0000',
+            'cellMarginLeft' => 200,
+            'cellSpacing' => 20,
+            'indent' => new TblWidthComplexType(240, 'dxa'),
+            'bidiVisual' => true,
+        ]);
+        $table->addRow(400, ['tblHeader' => false, 'cantSplit' => true, 'exactHeight' => true]);
+        $table->addCell(2000, ['borderSize' => 4, 'borderBottomStyle' => 'double', 'paddingTop' => 50, 'textDirection' => 'btLr', 'noWrap' => false])
+            ->addTextRun(['numStyle' => ''])->addText('a', []);
+        $table->addCell(2000, ['borderBottomSize' => 12, 'vMerge' => 'restart'])
+            ->addTextRun(['numStyle' => ''])->addText('m', []);
+        $table->addRow(null, ['tblHeader' => false]);
+        $table->addCell(2000, [])->addTextRun(['numStyle' => ''])->addText('b', []);
+        $table->addCell(2000, ['borderBottomSize' => 12, 'vMerge' => 'continue']);
+
+        $tp = new TemplateProcessor(fixture('table.docx'));
+        $tp->setComplexBlock('summary', $table);
+        $tp->saveAs($outB);
+        $a = Docx::open($outA);
+        $b = Docx::open($outB);
+    } finally {
+        foreach ([$base, $outA, $outB] as $file) {
+            @unlink($file);
+        }
+    }
+
+    expect($a->part('word/document.xml'))->toBe($b->part('word/document.xml'));
 });

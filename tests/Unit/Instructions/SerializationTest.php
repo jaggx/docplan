@@ -34,6 +34,23 @@ it('serializes every op as in the spec', function () {
                     ]],
                 ],
             ]],
+            ['op' => 'setTable', 'name' => 'styled', 'table' => [
+                'style' => [
+                    'borderSize' => 4, 'borderColor' => '000000', 'cellMargin' => 80, 'borderTopSize' => 12,
+                    'borderInsideHColor' => 'CCCCCC', 'cellMarginLeft' => 120, 'cellSpacing' => 20, 'indent' => 240,
+                    'bidiVisual' => true,
+                ],
+                'columns' => [2000, 2000],
+                'rows' => [
+                    ['cells' => [
+                        [
+                            'content' => 'Total', 'borderBottomSize' => 12, 'borderBottomStyle' => 'double',
+                            'paddingTop' => 50, 'textDirection' => 'btLr', 'noWrap' => false,
+                        ],
+                        ['content' => '€ 10', 'alignment' => 'end'],
+                    ], 'height' => 400, 'cantSplit' => true, 'exactHeight' => true],
+                ],
+            ]],
         ],
     ]);
 });
