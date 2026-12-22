@@ -1,5 +1,13 @@
 # DocPlan
 
+[![CI](https://github.com/jaggx/docplan/actions/workflows/ci.yml/badge.svg)](https://github.com/jaggx/docplan/actions/workflows/ci.yml)
+[![Coverage](https://coveralls.io/repos/github/jaggx/docplan/badge.svg?branch=main)](https://coveralls.io/github/jaggx/docplan?branch=main)
+[![Latest version](https://img.shields.io/packagist/v/jaggx/docplan)](https://packagist.org/packages/jaggx/docplan)
+[![PHP version](https://img.shields.io/packagist/dependency-v/jaggx/docplan/php)](https://packagist.org/packages/jaggx/docplan)
+[![PHPStan level max](https://img.shields.io/badge/PHPStan-level%20max-brightgreen)](phpstan.neon)
+[![Type coverage 100%](https://img.shields.io/badge/type%20coverage-100%25-brightgreen)](composer.json)
+[![License](https://img.shields.io/packagist/l/jaggx/docplan)](LICENSE)
+
 Record [PHPWord](https://github.com/PHPOffice/PHPWord) `TemplateProcessor` operations as a versioned JSON
 instruction list, then replay them onto a template later, possibly in another process or on another machine.
 
