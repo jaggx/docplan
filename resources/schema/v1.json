@@ -128,7 +128,7 @@
       "properties": {
         "borderSize": { "type": "integer", "minimum": 0 },
         "borderColor": { "$ref": "#/definitions/hexColor" },
-        "width": { "type": "integer" },
+        "width": { "type": "integer", "minimum": 0 },
         "unit": { "enum": ["nil", "auto", "pct", "dxa"] },
         "alignment": { "enum": ["start", "center", "end"] },
         "cellMargin": { "type": "integer", "minimum": 0 },
@@ -177,7 +177,7 @@
             ]
           }
         },
-        "height": { "type": "integer" },
+        "height": { "type": "integer", "minimum": 0 },
         "header": { "type": "boolean" },
         "cantSplit": { "type": "boolean" },
         "exactHeight": { "type": "boolean" }

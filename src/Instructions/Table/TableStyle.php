@@ -38,6 +38,7 @@ final readonly class TableStyle
     ) {
         Check::nonNegative('borderSize', $borderSize);
         Check::color('borderColor', $borderColor);
+        Check::nonNegative('width', $width);
         Check::oneOf('unit', $unit, Check::TABLE_WIDTH_UNITS);
         Check::oneOf('alignment', $alignment, Check::TABLE_ALIGNMENTS);
         Check::nonNegative('cellMargin', $cellMargin);

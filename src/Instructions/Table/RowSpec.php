@@ -33,6 +33,7 @@ final readonly class RowSpec
         }
         $this->cells = $list;
 
+        Check::nonNegative('height', $height);
         if ($exactHeight && $height === null) {
             throw InvalidField::of('exactHeight', 'requires height');
         }

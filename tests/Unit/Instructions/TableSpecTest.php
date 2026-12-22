@@ -250,6 +250,20 @@ it('accepts every valid enum value', function (): void {
     expect(new RunSpec('x', color: 'c00000', size: 10.5)->color)->toBe('c00000');
 });
 
+it('rejects negative table width and row height', function (Closure $make, string $field): void {
+    expect($make)->toThrow(function (InvalidField $e) use ($field): void {
+        expect($e->field)->toBe($field)->and($e->reason)->toBe('must be >= 0');
+    });
+})->with([
+    'table width' => [fn() => new TableStyle(width: -1), 'width'],
+    'row height' => [fn() => new RowSpec([new CellSpec('a')], -1), 'height'],
+]);
+
+it('accepts zero table width and row height', function (): void {
+    expect(new TableStyle(width: 0)->width)->toBe(0)
+        ->and(new RowSpec([new CellSpec('a')], 0)->height)->toBe(0);
+});
+
 it('accepts PHPWord values', function (Closure $make): void {
     expect($make())->toBeObject();
 })->with([

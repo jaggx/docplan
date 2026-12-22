@@ -94,6 +94,7 @@ it('accepts minimal documents', function (array $document): void {
     'cell shorthand colour with one side size' => [tableDoc(['content' => 'x', 'borderColor' => 'FF0000', 'borderTopSize' => 8])],
     'cell side style with shorthand size' => [tableDoc(['content' => 'x', 'borderSize' => 4, 'borderTopStyle' => 'double'])],
     'PHPWord-only values' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['unit' => 'nil'], 'rows' => [['cells' => [['content' => 'x', 'valign' => 'both', 'bgColor' => 'auto']]]]]])],
+    'zero table width and row height' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['width' => 0], 'rows' => [['cells' => ['x'], 'height' => 0]]]])],
     'table style name' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => 'Grid', 'rows' => [['cells' => ['x']]]]])],
 ]);
 
@@ -159,5 +160,7 @@ it('rejects what the parser rejects', function (array $document): void {
     'negative cell padding' => [tableDoc(['content' => 'x', 'paddingLeft' => -1])],
     'bad textDirection' => [tableDoc(['content' => 'x', 'textDirection' => 'rl'])],
     'cell shading' => [tableDoc(['content' => 'x', 'shading' => []])],
+    'negative table width' => [styleDoc(['width' => -1])],
+    'negative row height' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'height' => -1]]]])],
     'operations as object' => [['version' => 1, 'operations' => ['a' => 1]]],
 ]);
