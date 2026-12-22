@@ -115,7 +115,7 @@ Invalid input throws `InvalidInstructions` with the offending path, for example 
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "options": { "macroOpening": "${", "macroClosing": "}", "escape": true },
   "operations": [
     { "op": "setValue", "name": "customer", "value": "Acme & Co.", "limit": 1 },
@@ -127,7 +127,7 @@ Invalid input throws `InvalidInstructions` with the offending path, for example 
 The operations are `setValue`, `setImage`, `cloneBlock`, `deleteBlock` and `setTable`. Options are applied before
 the first operation and restored afterwards. Images must be PNG, JPEG, GIF, BMP, WMF or EMF, and the decoded
 bytes must match the declared MIME type. The full format is in [docs/SPEC.md](docs/SPEC.md). A JSON Schema
-(draft-07) for non-PHP producers is in [resources/schema/v1.json](resources/schema/v1.json).
+(draft-07) for non-PHP producers is in [resources/schema/v2.json](resources/schema/v2.json).
 
 ## Value notes
 
@@ -142,6 +142,37 @@ bytes must match the declared MIME type. The full format is in [docs/SPEC.md](do
 - Table background shading, first-row styles and table border line types are not supported: PHPWord 1.4 writes
   invalid XML for the first two and ignores the third. Set shading and line types on cells instead. Floating table
   position is not supported.
+
+## Upgrading from 1.x
+
+2.0 names every table option after its PHPWord 1.4 style key and accepts exactly PHPWord's values. It is a hard
+break:
+
+| 1.x | 2.0 |
+|---|---|
+| `"version": 1` | `"version": 2`; version 1 is rejected (`unsupported version 1`), with no translation layer |
+| row `header` | `tblHeader` |
+| cell `colspan` | `gridSpan` |
+| run `font` | `name` |
+| run `underline: true\|false` | `underline: <Font::UNDERLINE_* value>` (18 values, including `none` and `single`) |
+| `resources/schema/v1.json` | `resources/schema/v2.json` |
+
+Stored version 1 JSON is rejected: rebuild it with the producer. In PHP, the constructor parameters follow the
+same names (`new CellSpec('x', gridSpan: 2)`, `new RunSpec('t', underline: 'single', name: 'Arial')`); builder
+methods such as `Table::header()` keep their names.
+
+Newly accepted values:
+
+- cell `valign`: `both`;
+- cell `alignment`: `mediumKashida`, `distribute`, `numTab`, `highKashida`, `lowKashida`, `thaiDistribute`
+  (the deprecated `left`, `right` and `justify` are still rejected);
+- table `unit`: `nil`;
+- every colour field: `auto`, besides a 6-digit hex value;
+- run `underline`: `none`, `dash`, `dashHeavy`, `dashLong`, `dashLongHeavy`, `dbl`, `dotDash`, `dotDashHeavy`,
+  `dotDotDash`, `dotDotDashHeavy`, `dotted`, `dottedHeavy`, `heavy`, `single`, `wavy`, `wavyDbl`, `wavyHeavy`,
+  `words`.
+
+Table `width` and row `height` must now be `>= 0`.
 
 ## Errors
 
