@@ -18,6 +18,8 @@ final readonly class RowSpec
         array $cells,
         public ?int $height = null,
         public bool $header = false,
+        public bool $cantSplit = false,
+        public bool $exactHeight = false,
     ) {
         $list = [];
         foreach ($cells as $cell) {
@@ -30,6 +32,10 @@ final readonly class RowSpec
             throw InvalidField::of('cells', 'must be a non-empty list of cells');
         }
         $this->cells = $list;
+
+        if ($exactHeight && $height === null) {
+            throw InvalidField::of('exactHeight', 'requires height');
+        }
     }
 
     /**
@@ -39,6 +45,8 @@ final readonly class RowSpec
     {
         return ['cells' => array_map(static fn(CellSpec $c): string|array => $c->toArray(), $this->cells)]
             + ($this->height === null ? [] : ['height' => $this->height])
-            + ($this->header ? ['header' => true] : []);
+            + ($this->header ? ['header' => true] : [])
+            + ($this->cantSplit ? ['cantSplit' => true] : [])
+            + ($this->exactHeight ? ['exactHeight' => true] : []);
     }
 }

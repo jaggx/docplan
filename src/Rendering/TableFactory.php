@@ -24,7 +24,9 @@ final class TableFactory
 
         foreach ($spec->layout() as $index => $placements) {
             $row = $spec->rows[$index];
-            $table->addRow($row->height, ['tblHeader' => $row->header]);
+            $table->addRow($row->height, ['tblHeader' => $row->header]
+                + ($row->cantSplit ? ['cantSplit' => true] : [])
+                + ($row->exactHeight ? ['exactHeight' => true] : []));
 
             foreach ($placements as $placement) {
                 $cell = $table->addCell($this->width($spec, $placement), $this->cellStyle($placement));

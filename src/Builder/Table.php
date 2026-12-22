@@ -41,9 +41,9 @@ final class Table
     /**
      * @param  list<string|CellSpec>  $cells
      */
-    public function header(array $cells, ?int $height = null): self
+    public function header(array $cells, ?int $height = null, bool $cantSplit = false, bool $exactHeight = false): self
     {
-        $this->rows[] = new RowSpec(self::cells($cells), $height, true);
+        $this->rows[] = new RowSpec(self::cells($cells), $height, true, $cantSplit, $exactHeight);
 
         return $this;
     }
@@ -51,9 +51,9 @@ final class Table
     /**
      * @param  list<string|CellSpec>  $cells
      */
-    public function row(array $cells, ?int $height = null): self
+    public function row(array $cells, ?int $height = null, bool $cantSplit = false, bool $exactHeight = false): self
     {
-        $this->rows[] = new RowSpec(self::cells($cells), $height);
+        $this->rows[] = new RowSpec(self::cells($cells), $height, false, $cantSplit, $exactHeight);
 
         return $this;
     }

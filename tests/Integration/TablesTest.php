@@ -73,6 +73,18 @@ it('marks header rows', function (): void {
     expect($docx->xpath()->evaluate('string(//w:tr[1]/w:trPr/w:trHeight/@w:val)'))->toBe('400');
 });
 
+it('keeps rows together and fixes their height', function (): void {
+    $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()
+        ->row(['a'], 400, cantSplit: true, exactHeight: true)
+        ->row(['b'], 400)));
+
+    $xp = $docx->xpath();
+    expect($xp->evaluate('count(//w:tr[1]/w:trPr/w:cantSplit)'))->toBe(1.0)
+        ->and($xp->evaluate('string(//w:tr[1]/w:trPr/w:trHeight/@w:hRule)'))->toBe('exact')
+        ->and($xp->evaluate('count(//w:tr[2]/w:trPr/w:cantSplit)'))->toBe(0.0)
+        ->and($xp->evaluate('string(//w:tr[2]/w:trPr/w:trHeight/@w:hRule)'))->toBe('atLeast');
+});
+
 it('applies colspan and rowspan', function (): void {
     $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()
         ->columns(1000, 1000, 1000)

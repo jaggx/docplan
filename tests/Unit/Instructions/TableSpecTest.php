@@ -199,7 +199,14 @@ it('serializes compactly', function (): void {
         ->and(new CellSpec('x', alignment: 'end')->toArray())->toBe(['content' => 'x', 'alignment' => 'end'])
         ->and(new RowSpec([new CellSpec('x')])->toArray())->toBe(['cells' => ['x']])
         ->and(new RowSpec([new CellSpec('x')], height: 400, header: true)->toArray())
-        ->toBe(['cells' => ['x'], 'height' => 400, 'header' => true]);
+        ->toBe(['cells' => ['x'], 'height' => 400, 'header' => true])
+        ->and(new RowSpec([new CellSpec('x')], 300, cantSplit: true, exactHeight: true)->toArray())
+        ->toBe(['cells' => ['x'], 'height' => 300, 'cantSplit' => true, 'exactHeight' => true]);
+});
+
+it('rejects exactHeight without height', function (): void {
+    expect(fn() => new RowSpec([new CellSpec('x')], exactHeight: true))
+        ->toThrow(InvalidField::class, 'requires height');
 });
 
 it('serializes cells with runs and spans', function (): void {

@@ -32,6 +32,18 @@ it('accepts a row height and a TableStyle', function (): void {
         ->and($spec->style)->toBeInstanceOf(TableStyle::class);
 });
 
+it('passes cantSplit and exactHeight to rows and headers', function (): void {
+    $spec = Table::make()
+        ->header(['h'], 300, cantSplit: true, exactHeight: true)
+        ->row(['x'], 300, cantSplit: true, exactHeight: true)
+        ->build();
+
+    foreach ($spec->rows as $row) {
+        expect($row->cantSplit)->toBeTrue()->and($row->exactHeight)->toBeTrue();
+    }
+    expect($spec->rows[0]->header)->toBeTrue();
+});
+
 it('rejects ragged rows on build', function (): void {
     Table::make()->columns(100, 100)->row(['1', '2'])->row(['3'])->build();
 })->throws(InvalidField::class);

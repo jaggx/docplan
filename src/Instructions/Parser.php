@@ -209,7 +209,7 @@ final class Parser
     private function row(mixed $node, string $path): RowSpec
     {
         $r = $this->object($node, $path);
-        $this->knownKeys($r, $path, ['cells', 'height', 'header']);
+        $this->knownKeys($r, $path, ['cells', 'height', 'header', 'cantSplit', 'exactHeight']);
 
         $cells = [];
         foreach ($this->list($this->required($r, 'cells', $path), "{$path}.cells") as $c => $cell) {
@@ -217,8 +217,10 @@ final class Parser
         }
         $height = $this->optInt($r, 'height', $path);
         $header = $this->optBool($r, 'header', $path) ?? false;
+        $cantSplit = $this->optBool($r, 'cantSplit', $path) ?? false;
+        $exactHeight = $this->optBool($r, 'exactHeight', $path) ?? false;
 
-        return $this->build($path, fn(): RowSpec => new RowSpec($cells, $height, $header));
+        return $this->build($path, fn(): RowSpec => new RowSpec($cells, $height, $header, $cantSplit, $exactHeight));
     }
 
     private function cell(mixed $node, string $path): CellSpec

@@ -94,6 +94,8 @@ it('rejects with a path', function (array|string $input, string $path, string $f
         'row typo' => [$table([['cells' => ['a'], 'hieght' => 1]]), 'operations[0].table.rows[0].hieght', 'unknown key'],
         'row height type' => [$table([['cells' => ['a'], 'height' => 'x']]), 'operations[0].table.rows[0].height', 'must be an integer'],
         'row header type' => [$table([['cells' => ['a'], 'header' => 1]]), 'operations[0].table.rows[0].header', 'must be a boolean'],
+        'row exactHeight without height' => [$table([['cells' => ['a'], 'exactHeight' => true]]), 'operations[0].table.rows[0].exactHeight', 'requires height'],
+        'row cantSplit type' => [$table([['cells' => ['a'], 'cantSplit' => 1]]), 'operations[0].table.rows[0].cantSplit', 'must be a boolean'],
         'cell type' => [$table([$row([5])]), 'operations[0].table.rows[0].cells[0]', 'must be a string or an object'],
         'cell content missing' => [$table([$row([['alignment' => 'end']])]), 'operations[0].table.rows[0].cells[0].content', 'is required'],
         'cell typo' => [$table([$row([['content' => 'a', 'bgColour' => 'FFFFFF']])]), 'operations[0].table.rows[0].cells[0].bgColour', 'unknown key'],

@@ -148,7 +148,12 @@
           }
         },
         "height": { "type": "integer" },
-        "header": { "type": "boolean" }
+        "header": { "type": "boolean" },
+        "cantSplit": { "type": "boolean" },
+        "exactHeight": { "type": "boolean" }
+      },
+      "dependencies": {
+        "exactHeight": ["height"]
       }
     },
     "cell": {

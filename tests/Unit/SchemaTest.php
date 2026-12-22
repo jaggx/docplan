@@ -62,6 +62,7 @@ it('accepts minimal documents', function (array $document): void {
     'null value' => [docWith(['op' => 'setValue', 'name' => 'a', 'value' => null])],
     'unit-less and auto dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '50%', 'height' => 'auto'])],
     'upper-case dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '3.5CM', 'height' => 'AUTO'])],
+    'row cantSplit and exactHeight' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'height' => 300, 'cantSplit' => true, 'exactHeight' => true]]]])],
     'table style name' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => 'Grid', 'rows' => [['cells' => ['x']]]]])],
 ]);
 
@@ -111,5 +112,6 @@ it('rejects what the parser rejects', function (array $document): void {
     'zero column width' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['columns' => [0], 'rows' => [['cells' => ['x']]]]])],
     'bad style unit' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['unit' => 'em'], 'rows' => [['cells' => ['x']]]]])],
     'bad style layout' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['layout' => 'grid'], 'rows' => [['cells' => ['x']]]]])],
+    'exactHeight without height' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'exactHeight' => true]]]])],
     'operations as object' => [['version' => 1, 'operations' => ['a' => 1]]],
 ]);
