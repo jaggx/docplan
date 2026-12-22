@@ -38,6 +38,12 @@ final class Check
     /** PHPWord's SimpleType\TblWidth values. */
     public const array TABLE_WIDTH_UNITS = ['nil', 'auto', 'pct', 'dxa'];
 
+    /** PHPWord's Style\Font::UNDERLINE_* values. */
+    public const array UNDERLINES = [
+        'none', 'dash', 'dashHeavy', 'dashLong', 'dashLongHeavy', 'dbl', 'dotDash', 'dotDashHeavy', 'dotDotDash',
+        'dotDotDashHeavy', 'dotted', 'dottedHeavy', 'heavy', 'single', 'wavy', 'wavyDbl', 'wavyHeavy', 'words',
+    ];
+
     /** PHPWord's Style\Table::LAYOUT_* values. */
     public const array TABLE_LAYOUTS = ['autofit', 'fixed'];
 

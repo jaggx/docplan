@@ -106,7 +106,7 @@ final readonly class TableSpec
                     $placements[] = new CellPlacement($cell, VerticalMerge::Continue, $col);
                 } elseif ($cells !== []) {
                     $cell = array_shift($cells);
-                    for ($covered = $col + 1; $covered < $col + $cell->colspan; $covered++) {
+                    for ($covered = $col + 1; $covered < $col + $cell->gridSpan; $covered++) {
                         if (isset($pending[$covered])) {
                             throw InvalidField::of('rows', "row {$index} cell overlaps a rowspan");
                         }
@@ -122,7 +122,7 @@ final readonly class TableSpec
                 } else {
                     break;
                 }
-                $col += $cell->colspan;
+                $col += $cell->gridSpan;
             }
 
             $expected ??= $col;
@@ -146,6 +146,6 @@ final readonly class TableSpec
      */
     private function width(array $placements): int
     {
-        return array_sum(array_map(static fn(CellPlacement $p): int => $p->cell->colspan, $placements));
+        return array_sum(array_map(static fn(CellPlacement $p): int => $p->cell->gridSpan, $placements));
     }
 }

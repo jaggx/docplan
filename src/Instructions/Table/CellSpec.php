@@ -21,7 +21,7 @@ final readonly class CellSpec
         public ?string $alignment = null,
         public ?string $bgColor = null,
         public ?string $valign = null,
-        public int $colspan = 1,
+        public int $gridSpan = 1,
         public int $rowspan = 1,
         public ?int $borderSize = null,
         public ?string $borderColor = null,
@@ -63,7 +63,7 @@ final readonly class CellSpec
         Check::oneOf('alignment', $alignment, Check::PARAGRAPH_ALIGNMENTS);
         Check::oneOf('valign', $valign, Check::VERTICAL_ALIGNMENTS);
         Check::color('bgColor', $bgColor);
-        Check::positive('colspan', $colspan);
+        Check::positive('gridSpan', $gridSpan);
         Check::positive('rowspan', $rowspan);
 
         Check::nonNegative('borderSize', $borderSize);
@@ -107,7 +107,7 @@ final readonly class CellSpec
             'alignment' => $this->alignment,
             'bgColor' => $this->bgColor,
             'valign' => $this->valign,
-            'colspan' => $this->colspan === 1 ? null : $this->colspan,
+            'gridSpan' => $this->gridSpan === 1 ? null : $this->gridSpan,
             'rowspan' => $this->rowspan === 1 ? null : $this->rowspan,
             'borderSize' => $this->borderSize,
             'borderColor' => $this->borderColor,

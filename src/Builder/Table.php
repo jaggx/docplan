@@ -43,7 +43,7 @@ final class Table
      */
     public function header(array $cells, ?int $height = null, bool $cantSplit = false, bool $exactHeight = false): self
     {
-        $this->rows[] = new RowSpec(self::cells($cells), $height, true, $cantSplit, $exactHeight);
+        $this->rows[] = new RowSpec(self::cells($cells), $height, tblHeader: true, cantSplit: $cantSplit, exactHeight: $exactHeight);
 
         return $this;
     }

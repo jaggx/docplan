@@ -19,7 +19,7 @@ it('builds a table spec', function (): void {
         'style' => 'Grid Table 4',
         'columns' => [100, 100],
         'rows' => [
-            ['cells' => ['A', 'B'], 'header' => true],
+            ['cells' => ['A', 'B'], 'tblHeader' => true],
             ['cells' => ['1', ['content' => '2', 'alignment' => 'end']]],
         ],
     ]);
@@ -41,7 +41,7 @@ it('passes cantSplit and exactHeight to rows and headers', function (): void {
     foreach ($spec->rows as $row) {
         expect($row->cantSplit)->toBeTrue()->and($row->exactHeight)->toBeTrue();
     }
-    expect($spec->rows[0]->header)->toBeTrue();
+    expect($spec->rows[0]->tblHeader)->toBeTrue();
 });
 
 it('rejects ragged rows on build', function (): void {

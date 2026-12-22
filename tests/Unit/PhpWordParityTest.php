@@ -146,7 +146,7 @@ it('table layouts match Style\Table::LAYOUT_*', function (): void {
 
 it('underlines match Style\Font::UNDERLINE_*', function (): void {
     expect(Check::UNDERLINES)->toEqualCanonicalizing(prefixedConstants(Style\Font::class, 'UNDERLINE_'));
-})->skip('until Task 4');
+});
 
 it('table style keys are Style\Table setters', function (): void {
     $spec = parsedTable([
@@ -195,7 +195,7 @@ it('row keys are Style\Row setters', function (): void {
     $unknown = array_values(array_filter($keys, fn(string $key): bool => ! acceptedBy(Style\Row::class, $key)));
 
     expect($unknown)->toBe([]);
-})->skip('until Task 4');
+});
 
 it('cell keys are Style\Cell setters', function (): void {
     $cell = fullTable()->rows[0]->cells[0]->toArray();
@@ -207,7 +207,7 @@ it('cell keys are Style\Cell setters', function (): void {
         : ! acceptedBy(Style\Cell::class, $key)));
 
     expect($unknown)->toBe([]);
-})->skip('until Task 4');
+});
 
 it('run keys are Style\Font setters', function (): void {
     $content = fullTable()->rows[0]->cells[0]->content;
@@ -217,4 +217,4 @@ it('run keys are Style\Font setters', function (): void {
     $unknown = array_values(array_filter($keys, fn(string $key): bool => ! acceptedBy(Style\Font::class, $key)));
 
     expect($unknown)->toBe([]);
-})->skip('until Task 4');
+});

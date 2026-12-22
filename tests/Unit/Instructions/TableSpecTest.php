@@ -63,9 +63,9 @@ it('expands rowspan into continuation cells', function (): void {
     ]);
 });
 
-it('handles colspan with rowspan', function (): void {
+it('handles gridSpan with rowspan', function (): void {
     $table = new TableSpec(null, [], [
-        tableRow(new CellSpec('A', colspan: 2, rowspan: 2), new CellSpec('B')),
+        tableRow(new CellSpec('A', gridSpan: 2, rowspan: 2), new CellSpec('B')),
         tableRow(new CellSpec('C')),
     ]);
 
@@ -96,10 +96,10 @@ it('rejects ragged rows', function (): void {
     ]);
 })->throws(InvalidArgumentException::class, 'row 1 spans 1 columns, expected 2');
 
-it('rejects a colspan cell overlapping a rowspan', function (): void {
+it('rejects a gridSpan cell overlapping a rowspan', function (): void {
     new TableSpec(null, [], [
         tableRow(new CellSpec('A'), new CellSpec('B', rowspan: 2)),
-        tableRow(new CellSpec('C', colspan: 2)),
+        tableRow(new CellSpec('C', gridSpan: 2)),
     ]);
 })->throws(InvalidArgumentException::class, 'row 1 cell overlaps a rowspan');
 
@@ -107,7 +107,7 @@ it('rejects an overlap with a rowspan from two rows up', function (): void {
     new TableSpec(null, [], [
         tableRow(new CellSpec('A'), new CellSpec('B', rowspan: 3)),
         tableRow(new CellSpec('C')),
-        tableRow(new CellSpec('E', colspan: 2)),
+        tableRow(new CellSpec('E', gridSpan: 2)),
     ]);
 })->throws(InvalidArgumentException::class, 'row 2 cell overlaps a rowspan');
 
@@ -165,7 +165,7 @@ it('validates enums and colours', function (Closure $make, string $field): void 
     'cell alignment' => [fn() => new CellSpec('x', alignment: 'left'), 'alignment'],
     'cell valign' => [fn() => new CellSpec('x', valign: 'middle'), 'valign'],
     'cell bgColor' => [fn() => new CellSpec('x', bgColor: '#FFF'), 'bgColor'],
-    'cell colspan' => [fn() => new CellSpec('x', colspan: 0), 'colspan'],
+    'cell gridSpan' => [fn() => new CellSpec('x', gridSpan: 0), 'gridSpan'],
     'cell rowspan' => [fn() => new CellSpec('x', rowspan: 0), 'rowspan'],
     'cell borderStyle' => [fn() => new CellSpec('x', borderSize: 4, borderStyle: 'groove'), 'borderStyle'],
     'cell borderStyle art' => [fn() => new CellSpec('x', borderSize: 4, borderStyle: 'apples'), 'borderStyle'],
@@ -294,8 +294,8 @@ it('serializes compactly', function (): void {
     expect(new CellSpec('x')->toArray())->toBe('x')
         ->and(new CellSpec('x', alignment: 'end')->toArray())->toBe(['content' => 'x', 'alignment' => 'end'])
         ->and(new RowSpec([new CellSpec('x')])->toArray())->toBe(['cells' => ['x']])
-        ->and(new RowSpec([new CellSpec('x')], height: 400, header: true)->toArray())
-        ->toBe(['cells' => ['x'], 'height' => 400, 'header' => true])
+        ->and(new RowSpec([new CellSpec('x')], height: 400, tblHeader: true)->toArray())
+        ->toBe(['cells' => ['x'], 'height' => 400, 'tblHeader' => true])
         ->and(new RowSpec([new CellSpec('x')], 300, cantSplit: true, exactHeight: true)->toArray())
         ->toBe(['cells' => ['x'], 'height' => 300, 'cantSplit' => true, 'exactHeight' => true]);
 });
@@ -310,7 +310,7 @@ it('serializes cells with runs and spans', function (): void {
         [new RunSpec('€ 10', bold: true, color: 'C00000'), new RunSpec('x')],
         bgColor: 'F2F2F2',
         valign: 'top',
-        colspan: 2,
+        gridSpan: 2,
         rowspan: 3,
     );
 
@@ -318,23 +318,33 @@ it('serializes cells with runs and spans', function (): void {
         'content' => [['text' => '€ 10', 'bold' => true, 'color' => 'C00000'], ['text' => 'x']],
         'bgColor' => 'F2F2F2',
         'valign' => 'top',
-        'colspan' => 2,
+        'gridSpan' => 2,
         'rowspan' => 3,
-    ])->and(new RunSpec('t', false, true, false, 9, '000000', 'Arial')->toArray())->toBe([
-        'text' => 't', 'bold' => false, 'italic' => true, 'underline' => false,
-        'size' => 9, 'color' => '000000', 'font' => 'Arial',
+    ])->and(new RunSpec('t', false, true, 'dash', 9, '000000', 'Arial')->toArray())->toBe([
+        'text' => 't', 'bold' => false, 'italic' => true, 'underline' => 'dash',
+        'size' => 9, 'color' => '000000', 'name' => 'Arial',
     ]);
+});
+
+it('serializes the PHPWord-named keys', function (): void {
+    expect(new RunSpec('t', underline: 'dbl')->toArray())->toBe(['text' => 't', 'underline' => 'dbl'])
+        ->and(new CellSpec('x', gridSpan: 2)->toArray())->toBe(['content' => 'x', 'gridSpan' => 2])
+        ->and(new RowSpec([new CellSpec('x')], tblHeader: true)->toArray())->toBe(['cells' => ['x'], 'tblHeader' => true]);
+});
+
+it('rejects an unknown underline', function (): void {
+    expect(fn() => new RunSpec('t', underline: 'bold'))->toThrow(InvalidField::class, 'underline: must be one of none, dash, ');
 });
 
 it('serializes a whole table', function (): void {
     $table = new TableSpec('Grid Table 4', [3000, 2000], [
-        new RowSpec([new CellSpec('a'), new CellSpec('b')], header: true),
+        new RowSpec([new CellSpec('a'), new CellSpec('b')], tblHeader: true),
     ]);
 
     expect($table->toArray())->toBe([
         'style' => 'Grid Table 4',
         'columns' => [3000, 2000],
-        'rows' => [['cells' => ['a', 'b'], 'header' => true]],
+        'rows' => [['cells' => ['a', 'b'], 'tblHeader' => true]],
     ]);
 
     $styled = new TableSpec(

@@ -12,11 +12,12 @@ final readonly class RunSpec
         public string $text,
         public ?bool $bold = null,
         public ?bool $italic = null,
-        public ?bool $underline = null,
+        public ?string $underline = null,
         public int|float|null $size = null,
         public ?string $color = null,
-        public ?string $font = null,
+        public ?string $name = null,
     ) {
+        Check::oneOf('underline', $underline, Check::UNDERLINES);
         Check::color('color', $color);
         if ($size !== null && $size <= 0) {
             throw InvalidField::of('size', 'must be > 0');
@@ -34,7 +35,7 @@ final readonly class RunSpec
             'underline' => $this->underline,
             'size' => $this->size,
             'color' => $this->color,
-            'font' => $this->font,
+            'name' => $this->name,
         ], static fn(mixed $v): bool => $v !== null);
     }
 }

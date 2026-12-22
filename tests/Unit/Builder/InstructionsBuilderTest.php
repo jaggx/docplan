@@ -83,7 +83,7 @@ it('sets options and builds Instructions', function (): void {
 });
 
 it('omits options when none are set', function (): void {
-    expect(DocPlan::instructions()->toArray())->toBe(['version' => 1, 'operations' => []]);
+    expect(DocPlan::instructions()->toArray())->toBe(['version' => Instructions::VERSION, 'operations' => []]);
 });
 
 it('rejects invalid input eagerly', function (): void {

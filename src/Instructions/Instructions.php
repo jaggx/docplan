@@ -10,7 +10,7 @@ use Jaggx\DocPlan\Instructions\Operation\Operation;
 
 final readonly class Instructions
 {
-    public const int VERSION = 1;
+    public const int VERSION = 2;
 
     /** @var list<Operation> */
     public array $operations;

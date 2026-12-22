@@ -17,7 +17,7 @@ final readonly class RowSpec
     public function __construct(
         array $cells,
         public ?int $height = null,
-        public bool $header = false,
+        public bool $tblHeader = false,
         public bool $cantSplit = false,
         public bool $exactHeight = false,
     ) {
@@ -46,7 +46,7 @@ final readonly class RowSpec
     {
         return ['cells' => array_map(static fn(CellSpec $c): string|array => $c->toArray(), $this->cells)]
             + ($this->height === null ? [] : ['height' => $this->height])
-            + ($this->header ? ['header' => true] : [])
+            + ($this->tblHeader ? ['tblHeader' => true] : [])
             + ($this->cantSplit ? ['cantSplit' => true] : [])
             + ($this->exactHeight ? ['exactHeight' => true] : []);
     }

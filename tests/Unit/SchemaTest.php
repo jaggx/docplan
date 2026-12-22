@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
+use Jaggx\DocPlan\Instructions\Instructions;
 use JsonSchema\Constraints\Constraint;
 use JsonSchema\Validator;
 
-const SCHEMA_ID = 'https://github.com/jaggx/docplan/resources/schema/v1.json';
+const SCHEMA_ID = 'https://github.com/jaggx/docplan/resources/schema/v2.json';
 
 function schemaPath(): string
 {
-    return dirname(__DIR__, 2) . '/resources/schema/v1.json';
+    return dirname(__DIR__, 2) . '/resources/schema/v2.json';
 }
 
 /**
@@ -33,7 +34,7 @@ function schemaAccepts(array|string $document): bool
  */
 function docWith(array $op): array
 {
-    return ['version' => 1, 'operations' => [$op]];
+    return ['version' => Instructions::VERSION, 'operations' => [$op]];
 }
 
 /**
@@ -67,7 +68,7 @@ it('accepts what the library produces', function (): void {
 it('accepts minimal documents', function (array $document): void {
     expect(schemaAccepts($document))->toBeTrue();
 })->with([
-    'no operations' => [['version' => 1, 'operations' => []]],
+    'no operations' => [['version' => Instructions::VERSION, 'operations' => []]],
     'null value' => [docWith(['op' => 'setValue', 'name' => 'a', 'value' => null])],
     'unit-less and auto dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '50%', 'height' => 'auto'])],
     'upper-case dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '3.5CM', 'height' => 'AUTO'])],
@@ -105,17 +106,17 @@ it('rejects what the parser rejects', function (array $document): void {
     'missing op' => [docWith(['name' => 'a'])],
     'unknown key at op level' => [docWith(['op' => 'setValue', 'name' => 'a', 'value' => 'x', 'lmit' => 2])],
     'unknown key on setImage' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'widht' => 5])],
-    'unknown key at root' => [['version' => 1, 'operations' => [], 'extra' => true]],
-    'unknown key in options' => [['version' => 1, 'operations' => [], 'options' => ['escpae' => true]]],
+    'unknown key at root' => [['version' => Instructions::VERSION, 'operations' => [], 'extra' => true]],
+    'unknown key in options' => [['version' => Instructions::VERSION, 'operations' => [], 'options' => ['escpae' => true]]],
     'unknown key in cell' => [tableDoc(['content' => 'x', 'colspn' => 2])],
     'unknown key in run' => [tableDoc(['content' => [['text' => 'x', 'bld' => true]]])],
     'unknown key in row' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'hieght' => 3]]]])],
     'unknown key in table' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x']]], 'col' => []]])],
     'unknown key in style' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['border' => 1], 'rows' => [['cells' => ['x']]]]])],
-    'version 2' => [['version' => 2, 'operations' => []]],
-    'version as string' => [['version' => '1', 'operations' => []]],
+    'version 1' => [['version' => 1, 'operations' => []]],
+    'version as string' => [['version' => '2', 'operations' => []]],
     'missing version' => [['operations' => []]],
-    'missing operations' => [['version' => 1]],
+    'missing operations' => [['version' => Instructions::VERSION]],
     'setValue without value' => [docWith(['op' => 'setValue', 'name' => 'a'])],
     'setValue with array value' => [docWith(['op' => 'setValue', 'name' => 'a', 'value' => ['x']])],
     'empty name' => [docWith(['op' => 'deleteBlock', 'name' => ''])],
@@ -128,14 +129,19 @@ it('rejects what the parser rejects', function (array $document): void {
     'not a data uri' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'https://example.com/a.png'])],
     'bad dimension' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '5 furlongs'])],
     'zero dimension' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'height' => 0])],
-    'escape as string' => [['version' => 1, 'operations' => [], 'options' => ['escape' => 'yes']]],
-    'empty macroOpening' => [['version' => 1, 'operations' => [], 'options' => ['macroOpening' => '']]],
+    'escape as string' => [['version' => Instructions::VERSION, 'operations' => [], 'options' => ['escape' => 'yes']]],
+    'empty macroOpening' => [['version' => Instructions::VERSION, 'operations' => [], 'options' => ['macroOpening' => '']]],
     'bad cell alignment' => [tableDoc(['content' => 'x', 'alignment' => 'left'])],
     'upper-case auto colour' => [tableDoc(['content' => 'x', 'bgColor' => 'AUTO'])],
     'bad valign' => [tableDoc(['content' => 'x', 'valign' => 'middle'])],
     'bad bgColor' => [tableDoc(['content' => 'x', 'bgColor' => '#F2F2F2'])],
     'bad run colour' => [tableDoc(['content' => [['text' => 'x', 'color' => 'red']]])],
-    'colspan 0' => [tableDoc(['content' => 'x', 'colspan' => 0])],
+    'gridSpan 0' => [tableDoc(['content' => 'x', 'gridSpan' => 0])],
+    'old colspan key' => [tableDoc(['content' => 'x', 'colspan' => 2])],
+    'old header key' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'header' => true]]]])],
+    'old font key' => [tableDoc(['content' => [['text' => 'x', 'font' => 'Arial']]])],
+    'boolean underline' => [tableDoc(['content' => [['text' => 'x', 'underline' => true]]])],
+    'unknown underline' => [tableDoc(['content' => [['text' => 'x', 'underline' => 'bold']]])],
     'rowspan 0' => [tableDoc(['content' => 'x', 'rowspan' => 0])],
     'empty run list' => [tableDoc(['content' => []])],
     'run size 0' => [tableDoc(['content' => [['text' => 'x', 'size' => 0]]])],
@@ -162,5 +168,5 @@ it('rejects what the parser rejects', function (array $document): void {
     'cell shading' => [tableDoc(['content' => 'x', 'shading' => []])],
     'negative table width' => [styleDoc(['width' => -1])],
     'negative row height' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'height' => -1]]]])],
-    'operations as object' => [['version' => 1, 'operations' => ['a' => 1]]],
+    'operations as object' => [['version' => Instructions::VERSION, 'operations' => ['a' => 1]]],
 ]);

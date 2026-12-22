@@ -1,12 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/jaggx/docplan/resources/schema/v1.json",
-  "title": "DocPlan instructions, format version 1",
+  "$id": "https://github.com/jaggx/docplan/resources/schema/v2.json",
+  "title": "DocPlan instructions, format version 2",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "operations"],
   "properties": {
-    "version": { "const": 1 },
+    "version": { "const": 2 },
     "options": { "$ref": "#/definitions/options" },
     "operations": {
       "type": "array",
@@ -178,7 +178,7 @@
           }
         },
         "height": { "type": "integer", "minimum": 0 },
-        "header": { "type": "boolean" },
+        "tblHeader": { "type": "boolean" },
         "cantSplit": { "type": "boolean" },
         "exactHeight": { "type": "boolean" }
       },
@@ -209,7 +209,7 @@
         "alignment": { "enum": ["start", "center", "end", "both", "mediumKashida", "distribute", "numTab", "highKashida", "lowKashida", "thaiDistribute"] },
         "bgColor": { "$ref": "#/definitions/hexColor" },
         "valign": { "enum": ["top", "center", "both", "bottom"] },
-        "colspan": { "type": "integer", "minimum": 1 },
+        "gridSpan": { "type": "integer", "minimum": 1 },
         "rowspan": { "type": "integer", "minimum": 1 },
         "borderSize": { "type": "integer", "minimum": 0 },
         "borderColor": { "$ref": "#/definitions/hexColor" },
@@ -254,10 +254,10 @@
         "text": { "type": "string" },
         "bold": { "type": "boolean" },
         "italic": { "type": "boolean" },
-        "underline": { "type": "boolean" },
+        "underline": { "enum": ["none", "dash", "dashHeavy", "dashLong", "dashLongHeavy", "dbl", "dotDash", "dotDashHeavy", "dotDotDash", "dotDotDashHeavy", "dotted", "dottedHeavy", "heavy", "single", "wavy", "wavyDbl", "wavyHeavy", "words"] },
         "size": { "type": "number", "exclusiveMinimum": 0 },
         "color": { "$ref": "#/definitions/hexColor" },
-        "font": { "type": "string" }
+        "name": { "type": "string" }
       }
     }
   }

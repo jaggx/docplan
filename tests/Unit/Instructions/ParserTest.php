@@ -9,7 +9,7 @@ use Jaggx\DocPlan\Instructions\Operation\SetValue;
 
 function parserOps(array ...$ops): array
 {
-    return ['version' => 1, 'operations' => $ops];
+    return ['version' => Instructions::VERSION, 'operations' => $ops];
 }
 
 function parserPng(): string
@@ -47,11 +47,14 @@ it('rejects with a path', function (array|string $input, string $path, string $f
         'scalar root' => ['5', '$', 'must be an object'],
         'list root' => ['[1]', '$', 'must be an object'],
         'empty object' => [[], 'version', 'is required'],
-        'version 2' => [['version' => 2, 'operations' => []], 'version', 'unsupported version 2'],
-        'version string' => [['version' => '1', 'operations' => []], 'version', 'must be an integer'],
-        'operations missing' => [['version' => 1], 'operations', 'is required'],
-        'operations object' => [['version' => 1, 'operations' => ['a' => 1]], 'operations', 'must be a list'],
-        'unknown root key' => [['version' => 1, 'operations' => [], 'extra' => 1], 'extra', 'unknown key'],
+        'version 1' => [['version' => 1, 'operations' => [['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [
+            ['header' => true, 'cells' => [['content' => [['text' => 'a', 'font' => 'Arial']], 'colspan' => 2]]],
+        ]]]]], 'version', 'unsupported version 1'],
+        'version 3' => [['version' => 3, 'operations' => []], 'version', 'unsupported version 3'],
+        'version string' => [['version' => '2', 'operations' => []], 'version', 'must be an integer'],
+        'operations missing' => [['version' => Instructions::VERSION], 'operations', 'is required'],
+        'operations object' => [['version' => Instructions::VERSION, 'operations' => ['a' => 1]], 'operations', 'must be a list'],
+        'unknown root key' => [['version' => Instructions::VERSION, 'operations' => [], 'extra' => 1], 'extra', 'unknown key'],
         'op not object' => [parserOps(...[['x']]) , 'operations[0]', 'must be an object'],
         'op missing' => [parserOps(['name' => 'a']), 'operations[0].op', 'is required'],
         'op not string' => [parserOps(['op' => 5]), 'operations[0].op', 'must be a string'],
@@ -89,7 +92,7 @@ it('rejects with a path', function (array|string $input, string $path, string $f
         'table style width negative' => [$table([$row(['a'])], ['style' => ['width' => -1]]), 'operations[0].table.style.width', 'must be >= 0'],
         'table columns not list' => [$table([$row(['a'])], ['columns' => 'x']), 'operations[0].table.columns', 'must be a list'],
         'table columns bad' => [$table([$row(['a'])], ['columns' => [0]]), 'operations[0].table.columns', 'positive integers'],
-        'overlapping span' => [$table([$row([['content' => 'a'], ['content' => 'b', 'rowspan' => 2]]), $row([['content' => 'c', 'colspan' => 2]])]), 'operations[0].table.rows', 'row 1 cell overlaps a rowspan'],
+        'overlapping span' => [$table([$row([['content' => 'a'], ['content' => 'b', 'rowspan' => 2]]), $row([['content' => 'c', 'gridSpan' => 2]])]), 'operations[0].table.rows', 'row 1 cell overlaps a rowspan'],
         'ragged rows' => [$table([$row(['a', 'b']), $row(['c'])], ['columns' => [1, 2]]), 'operations[0].table.rows', 'row 1 spans'],
         'row not object' => [$table(['x']), 'operations[0].table.rows[0]', 'must be an object'],
         'row cells missing' => [$table([[]]), 'operations[0].table.rows[0].cells', 'is required'],
@@ -98,7 +101,8 @@ it('rejects with a path', function (array|string $input, string $path, string $f
         'row typo' => [$table([['cells' => ['a'], 'hieght' => 1]]), 'operations[0].table.rows[0].hieght', 'unknown key'],
         'row height type' => [$table([['cells' => ['a'], 'height' => 'x']]), 'operations[0].table.rows[0].height', 'must be an integer'],
         'row height negative' => [$table([['cells' => ['a'], 'height' => -1]]), 'operations[0].table.rows[0].height', 'must be >= 0'],
-        'row header type' => [$table([['cells' => ['a'], 'header' => 1]]), 'operations[0].table.rows[0].header', 'must be a boolean'],
+        'row tblHeader type' => [$table([['cells' => ['a'], 'tblHeader' => 1]]), 'operations[0].table.rows[0].tblHeader', 'must be a boolean'],
+        'row header renamed' => [$table([['cells' => ['a'], 'header' => true]]), 'operations[0].table.rows[0].header', 'unknown key'],
         'row exactHeight without height' => [$table([['cells' => ['a'], 'exactHeight' => true]]), 'operations[0].table.rows[0].exactHeight', 'requires height'],
         'row cantSplit type' => [$table([['cells' => ['a'], 'cantSplit' => 1]]), 'operations[0].table.rows[0].cantSplit', 'must be a boolean'],
         'cell type' => [$table([$row([5])]), 'operations[0].table.rows[0].cells[0]', 'must be a string or an object'],
@@ -106,7 +110,8 @@ it('rejects with a path', function (array|string $input, string $path, string $f
         'cell typo' => [$table([$row([['content' => 'a', 'bgColour' => 'FFFFFF']])]), 'operations[0].table.rows[0].cells[0].bgColour', 'unknown key'],
         'cell alignment' => [$table([$row([['content' => 'a', 'alignment' => 'middle']])]), 'operations[0].table.rows[0].cells[0].alignment', 'must be one of start, center, end, both'],
         'cell bgColor' => [$table([$row([['content' => 'a', 'bgColor' => 'red']])]), 'operations[0].table.rows[0].cells[0].bgColor', 'must be a 6-digit hex colour or auto'],
-        'cell colspan' => [$table([$row([['content' => 'a', 'colspan' => 0]])]), 'operations[0].table.rows[0].cells[0].colspan', 'must be >= 1'],
+        'cell gridSpan' => [$table([$row([['content' => 'a', 'gridSpan' => 0]])]), 'operations[0].table.rows[0].cells[0].gridSpan', 'must be >= 1'],
+        'cell colspan renamed' => [$table([$row([['content' => 'a', 'colspan' => 2]])]), 'operations[0].table.rows[0].cells[0].colspan', 'unknown key'],
         'cell side colour without size' => [$table([$row([['content' => 'a', 'borderTopColor' => 'FF0000']])]), 'operations[0].table.rows[0].cells[0].borderTopColor', 'requires borderTopSize or borderSize'],
         'cell colour without size' => [$table([$row([['content' => 'a', 'borderColor' => 'FF0000']])]), 'operations[0].table.rows[0].cells[0].borderColor', 'requires a border size'],
         'cell noWrap type' => [$table([$row([['content' => 'a', 'noWrap' => 'no']])]), 'operations[0].table.rows[0].cells[0].noWrap', 'must be a boolean'],
@@ -116,14 +121,17 @@ it('rejects with a path', function (array|string $input, string $path, string $f
         'run not object' => [$table([$row([['content' => ['x']]])]), 'operations[0].table.rows[0].cells[0].content[0]', 'must be an object'],
         'run text missing' => [$table([$row([['content' => [['bold' => true]]]])]), 'operations[0].table.rows[0].cells[0].content[0].text', 'is required'],
         'run typo' => [$table([$row([['content' => [['text' => 'a', 'bolt' => true]]]])]), 'operations[0].table.rows[0].cells[0].content[0].bolt', 'unknown key'],
+        'run font renamed' => [$table([$row([['content' => [['text' => 'a', 'font' => 'Arial']]]])]), 'operations[0].table.rows[0].cells[0].content[0].font', 'unknown key'],
+        'run underline boolean' => [$table([$row([['content' => [['text' => 'a', 'underline' => true]]]])]), 'operations[0].table.rows[0].cells[0].content[0].underline', 'must be a string'],
+        'run underline unknown' => [$table([$row([['content' => [['text' => 'a', 'underline' => 'bold']]]])]), 'operations[0].table.rows[0].cells[0].content[0].underline', 'must be one of none, dash, '],
         'run size type' => [$table([$row([['content' => [['text' => 'a', 'size' => 'big']]]])]), 'operations[0].table.rows[0].cells[0].content[0].size', 'must be a number'],
         'run colour' => [$table([$row([['content' => [['text' => 'a', 'color' => 'red']]]])]), 'operations[0].table.rows[0].cells[0].content[0].color', 'hex'],
         'run second row path' => [$table([$row(['a']), $row(['b', ['content' => [['text' => 'a', 'color' => 'red']]]])]), 'operations[0].table.rows[1].cells[1].content[0].color', 'hex'],
-        'options not object' => [['version' => 1, 'options' => 5, 'operations' => []], 'options', 'must be an object'],
-        'escape string' => [['version' => 1, 'options' => ['escape' => 'yes'], 'operations' => []], 'options.escape', 'must be a boolean'],
-        'options typo' => [['version' => 1, 'options' => ['foo' => 1], 'operations' => []], 'options.foo', 'unknown key'],
-        'opening type' => [['version' => 1, 'options' => ['macroOpening' => 1], 'operations' => []], 'options.macroOpening', 'must be a string'],
-        'opening empty' => [['version' => 1, 'options' => ['macroOpening' => ''], 'operations' => []], 'options.macroOpening', 'must not be empty'],
+        'options not object' => [['version' => Instructions::VERSION, 'options' => 5, 'operations' => []], 'options', 'must be an object'],
+        'escape string' => [['version' => Instructions::VERSION, 'options' => ['escape' => 'yes'], 'operations' => []], 'options.escape', 'must be a boolean'],
+        'options typo' => [['version' => Instructions::VERSION, 'options' => ['foo' => 1], 'operations' => []], 'options.foo', 'unknown key'],
+        'opening type' => [['version' => Instructions::VERSION, 'options' => ['macroOpening' => 1], 'operations' => []], 'options.macroOpening', 'must be a string'],
+        'opening empty' => [['version' => Instructions::VERSION, 'options' => ['macroOpening' => ''], 'operations' => []], 'options.macroOpening', 'must not be empty'],
         'second op path' => [parserOps(['op' => 'deleteBlock', 'name' => 'a'], ['op' => 'cloneBlock', 'name' => 'b', 'count' => 'x']), 'operations[1].count', 'must be an integer'],
     ];
 });

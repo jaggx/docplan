@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Jaggx\DocPlan\Instructions\Instructions;
 use Jaggx\DocPlan\Builder\Table;
 use Jaggx\DocPlan\Instructions\Table\CellSpec;
 use Jaggx\DocPlan\Instructions\Table\RunSpec;
@@ -64,7 +65,7 @@ it('applies an inline table style', function (): void {
 });
 
 it('applies per-side table borders, margins, spacing, indent and bidi', function (): void {
-    $json = ['version' => 1, 'operations' => [['op' => 'setTable', 'name' => 'summary', 'table' => [
+    $json = ['version' => Instructions::VERSION, 'operations' => [['op' => 'setTable', 'name' => 'summary', 'table' => [
         'style' => ['borderTopSize' => 12, 'borderSize' => 4, 'borderColor' => '000000', 'borderInsideHColor' => 'FF0000',
             'cellMarginLeft' => 200, 'cellMargin' => 80, 'cellSpacing' => 20, 'indent' => 240, 'bidiVisual' => true],
         'rows' => [['cells' => ['a', 'b']], ['cells' => ['c', 'd']]],
@@ -105,10 +106,10 @@ it('keeps rows together and fixes their height', function (): void {
         ->and($xp->evaluate('string(//w:tr[2]/w:trPr/w:trHeight/@w:hRule)'))->toBe('atLeast');
 });
 
-it('applies colspan and rowspan', function (): void {
+it('applies gridSpan and rowspan', function (): void {
     $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()
         ->columns(1000, 1000, 1000)
-        ->row([new CellSpec('wide', colspan: 2, rowspan: 2), 'x'])
+        ->row([new CellSpec('wide', gridSpan: 2, rowspan: 2), 'x'])
         ->row(['y'])));
 
     $xp = $docx->xpath();
@@ -125,7 +126,7 @@ it('applies colspan and rowspan', function (): void {
 it('styles runs and cells', function (): void {
     $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()->row([
         new CellSpec(
-            [new RunSpec('Total '), new RunSpec('€ 10', bold: true, italic: true, underline: true, size: 12, color: 'FF0000', font: 'Arial')],
+            [new RunSpec('Total '), new RunSpec('€ 10', bold: true, italic: true, underline: 'single', size: 12, color: 'FF0000', name: 'Arial')],
             alignment: 'end',
             bgColor: 'F2F2F2',
             valign: 'center',
@@ -151,6 +152,17 @@ it('renders PHPWord-only values', function (): void {
     expect($xp->evaluate('count(//w:tcPr/w:vAlign[@w:val="both"])'))->toBe(1.0);
     expect($xp->evaluate('count(//w:tcPr/w:shd[@w:fill="auto"])'))->toBe(1.0);
     expect($xp->evaluate('count(//w:rPr/w:color[@w:val="auto"])'))->toBe(1.0);
+});
+
+it('passes underline and font name through', function (): void {
+    $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()->row([
+        new CellSpec([new RunSpec('w', underline: 'wavy', name: 'Arial'), new RunSpec('n', underline: 'none')]),
+    ])));
+
+    $xp = $docx->xpath();
+    expect($xp->evaluate('count(//w:rPr/w:u[@w:val="wavy"])'))->toBe(1.0);
+    expect($xp->evaluate('count(//w:rFonts[@w:ascii="Arial"])'))->toBe(1.0);
+    expect($xp->evaluate('count(//w:r[w:t="n"]/w:rPr/w:u[@w:val!="none"])'))->toBe(0.0);
 });
 
 it('applies cell borders, padding, text direction and noWrap', function (): void {
@@ -185,7 +197,7 @@ it('applies cell borders, padding, text direction and noWrap', function (): void
 });
 
 it('applies per-side cell borders over the shorthand regardless of key order', function (): void {
-    $json = ['version' => 1, 'operations' => [['op' => 'setTable', 'name' => 'summary', 'table' => [
+    $json = ['version' => Instructions::VERSION, 'operations' => [['op' => 'setTable', 'name' => 'summary', 'table' => [
         'rows' => [['cells' => [['content' => 'a', 'borderTopSize' => 12, 'borderSize' => 4]]]],
     ]]]];
     $xp = render('table.docx', $json)->xpath();

@@ -235,18 +235,18 @@ final class Parser
     private function row(mixed $node, string $path): RowSpec
     {
         $r = $this->object($node, $path);
-        $this->knownKeys($r, $path, ['cells', 'height', 'header', 'cantSplit', 'exactHeight']);
+        $this->knownKeys($r, $path, ['cells', 'height', 'tblHeader', 'cantSplit', 'exactHeight']);
 
         $cells = [];
         foreach ($this->list($this->required($r, 'cells', $path), "{$path}.cells") as $c => $cell) {
             $cells[] = $this->cell($cell, "{$path}.cells[{$c}]");
         }
         $height = $this->optInt($r, 'height', $path);
-        $header = $this->optBool($r, 'header', $path) ?? false;
+        $tblHeader = $this->optBool($r, 'tblHeader', $path) ?? false;
         $cantSplit = $this->optBool($r, 'cantSplit', $path) ?? false;
         $exactHeight = $this->optBool($r, 'exactHeight', $path) ?? false;
 
-        return $this->build($path, fn(): RowSpec => new RowSpec($cells, $height, $header, $cantSplit, $exactHeight));
+        return $this->build($path, fn(): RowSpec => new RowSpec($cells, $height, $tblHeader, $cantSplit, $exactHeight));
     }
 
     private function cell(mixed $node, string $path): CellSpec
@@ -260,7 +260,7 @@ final class Parser
 
         $c = $this->object($node, $path);
         $this->knownKeys($c, $path, [
-            'content', 'alignment', 'bgColor', 'valign', 'colspan', 'rowspan',
+            'content', 'alignment', 'bgColor', 'valign', 'gridSpan', 'rowspan',
             'borderSize', 'borderColor', 'borderStyle',
             'borderTopSize', 'borderTopColor', 'borderTopStyle',
             'borderLeftSize', 'borderLeftColor', 'borderLeftStyle',
@@ -277,7 +277,7 @@ final class Parser
             alignment: $this->optString($c, 'alignment', $path),
             bgColor: $this->optString($c, 'bgColor', $path),
             valign: $this->optString($c, 'valign', $path),
-            colspan: $this->optInt($c, 'colspan', $path) ?? 1,
+            gridSpan: $this->optInt($c, 'gridSpan', $path) ?? 1,
             rowspan: $this->optInt($c, 'rowspan', $path) ?? 1,
             borderSize: $this->optInt($c, 'borderSize', $path),
             borderColor: $this->optString($c, 'borderColor', $path),
@@ -326,20 +326,20 @@ final class Parser
     private function run(mixed $node, string $path): RunSpec
     {
         $r = $this->object($node, $path);
-        $this->knownKeys($r, $path, ['text', 'bold', 'italic', 'underline', 'size', 'color', 'font']);
+        $this->knownKeys($r, $path, ['text', 'bold', 'italic', 'underline', 'size', 'color', 'name']);
 
         $text = $this->reqString($r, 'text', $path);
         $bold = $this->optBool($r, 'bold', $path);
         $italic = $this->optBool($r, 'italic', $path);
-        $underline = $this->optBool($r, 'underline', $path);
+        $underline = $this->optString($r, 'underline', $path);
         $size = $r['size'] ?? null;
         if ($size !== null && ! is_int($size) && ! is_float($size)) {
             throw InvalidInstructions::at("{$path}.size", 'must be a number');
         }
         $color = $this->optString($r, 'color', $path);
-        $font = $this->optString($r, 'font', $path);
+        $name = $this->optString($r, 'name', $path);
 
-        return $this->build($path, fn(): RunSpec => new RunSpec($text, $bold, $italic, $underline, $size, $color, $font));
+        return $this->build($path, fn(): RunSpec => new RunSpec($text, $bold, $italic, $underline, $size, $color, $name));
     }
 
     /**

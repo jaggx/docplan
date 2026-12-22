@@ -15,7 +15,7 @@ it('serializes every op as in the spec', function () {
     $uri = ImageData::fromBytes("\x89PNG\r\n\x1a\n" . 'example-pixels')->toDataUri();
 
     expect(exampleInstructions()->toArray())->toBe([
-        'version' => 1,
+        'version' => Instructions::VERSION,
         'options' => ['macroOpening' => '${', 'macroClosing' => '}', 'escape' => true],
         'operations' => [
             ['op' => 'setValue', 'name' => 'customer', 'value' => "Acme & Co.\nMilan", 'limit' => 1],
@@ -26,7 +26,7 @@ it('serializes every op as in the spec', function () {
                 'style' => 'Grid Table 4',
                 'columns' => [3000, 2000, 2000],
                 'rows' => [
-                    ['cells' => ['Item', 'Qty', 'Price'], 'height' => 400, 'header' => true],
+                    ['cells' => ['Item', 'Qty', 'Price'], 'height' => 400, 'tblHeader' => true],
                     ['cells' => [
                         'Widget',
                         ['content' => '2', 'alignment' => 'end'],

@@ -26,7 +26,7 @@ final class TableFactory
 
         foreach ($spec->layout() as $index => $placements) {
             $row = $spec->rows[$index];
-            $table->addRow($row->height, ['tblHeader' => $row->header]
+            $table->addRow($row->height, ['tblHeader' => $row->tblHeader]
                 + ($row->cantSplit ? ['cantSplit' => true] : [])
                 + ($row->exactHeight ? ['exactHeight' => true] : []));
 
@@ -61,7 +61,7 @@ final class TableFactory
             return null;
         }
 
-        return array_sum(array_slice($spec->columns, $placement->column, $placement->cell->colspan));
+        return array_sum(array_slice($spec->columns, $placement->column, $placement->cell->gridSpan));
     }
 
     /**
@@ -73,8 +73,8 @@ final class TableFactory
         // Borders, padding, text direction and noWrap go on every cell of a vertical merge:
         // Word draws the merged block's bottom edge from its last cell.
         $style = $this->cellFormat($cell);
-        if ($cell->colspan > 1) {
-            $style['gridSpan'] = $cell->colspan;
+        if ($cell->gridSpan > 1) {
+            $style['gridSpan'] = $cell->gridSpan;
         }
         if ($placement->merge !== VerticalMerge::None) {
             $style['vMerge'] = $placement->merge === VerticalMerge::Restart ? 'restart' : 'continue';
@@ -144,10 +144,10 @@ final class TableFactory
         return array_filter([
             'bold' => $run->bold,
             'italic' => $run->italic,
-            'underline' => $run->underline === true ? 'single' : null,
+            'underline' => $run->underline,
             'size' => $run->size,
             'color' => $run->color,
-            'name' => $run->font,
+            'name' => $run->name,
         ], static fn(bool|int|float|string|null $v): bool => $v !== null);
     }
 }
