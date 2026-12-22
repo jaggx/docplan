@@ -81,6 +81,17 @@ it('accepts minimal documents', function (array $document): void {
     ])],
     'table side colour with shorthand size' => [styleDoc(['borderSize' => 4, 'borderInsideHColor' => 'FF0000'])],
     'legacy table borderColor alone' => [styleDoc(['borderColor' => 'FF0000'])],
+    'cell with every new key' => [tableDoc([
+        'content' => 'x', 'borderSize' => 4, 'borderColor' => 'FF0000', 'borderStyle' => 'dashed',
+        'borderTopSize' => 8, 'borderTopColor' => '00FF00', 'borderTopStyle' => 'double',
+        'borderLeftSize' => 8, 'borderLeftColor' => '00FF00', 'borderLeftStyle' => 'dotted',
+        'borderRightSize' => 8, 'borderRightColor' => '00FF00', 'borderRightStyle' => 'single',
+        'borderBottomSize' => 8, 'borderBottomColor' => '00FF00', 'borderBottomStyle' => 'thick',
+        'paddingTop' => 0, 'paddingLeft' => 100, 'paddingRight' => 100, 'paddingBottom' => 0,
+        'textDirection' => 'btLr', 'noWrap' => false,
+    ])],
+    'cell shorthand colour with one side size' => [tableDoc(['content' => 'x', 'borderColor' => 'FF0000', 'borderTopSize' => 8])],
+    'cell side style with shorthand size' => [tableDoc(['content' => 'x', 'borderSize' => 4, 'borderTopStyle' => 'double'])],
     'table style name' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => 'Grid', 'rows' => [['cells' => ['x']]]]])],
 ]);
 
@@ -138,5 +149,12 @@ it('rejects what the parser rejects', function (array $document): void {
     'table bgColor' => [styleDoc(['bgColor' => 'FF0000'])],
     'table firstRow' => [styleDoc(['firstRow' => []])],
     'table position' => [styleDoc(['position' => []])],
+    'bad cell borderStyle' => [tableDoc(['content' => 'x', 'borderSize' => 4, 'borderStyle' => 'groove'])],
+    'cell side colour without size' => [tableDoc(['content' => 'x', 'borderLeftSize' => 4, 'borderTopColor' => 'FF0000'])],
+    'cell colour without any size' => [tableDoc(['content' => 'x', 'borderColor' => 'FF0000'])],
+    'cell style without any size' => [tableDoc(['content' => 'x', 'borderStyle' => 'dashed'])],
+    'negative cell padding' => [tableDoc(['content' => 'x', 'paddingLeft' => -1])],
+    'bad textDirection' => [tableDoc(['content' => 'x', 'textDirection' => 'rl'])],
+    'cell shading' => [tableDoc(['content' => 'x', 'shading' => []])],
     'operations as object' => [['version' => 1, 'operations' => ['a' => 1]]],
 ]);

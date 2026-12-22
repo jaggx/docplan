@@ -11,6 +11,18 @@ use Jaggx\DocPlan\Instructions\InvalidField;
  */
 final class Check
 {
+    /** PHPWord's SimpleType\Border values. */
+    public const array BORDER_STYLES = [
+        'single', 'dashDotStroked', 'dashed', 'dashSmallGap', 'dotDash', 'dotDotDash', 'dotted', 'double',
+        'doubleWave', 'inset', 'nil', 'none', 'outset', 'thick', 'thickThinLargeGap', 'thickThinMediumGap',
+        'thickThinSmallGap', 'thinThickLargeGap', 'thinThickMediumGap', 'thinThickSmallGap',
+        'thinThickThinLargeGap', 'thinThickThinMediumGap', 'thinThickThinSmallGap', 'threeDEmboss',
+        'threeDEngrave', 'triple', 'wave',
+    ];
+
+    /** PHPWord's Style\Cell::TEXT_DIR_* values. */
+    public const array TEXT_DIRECTIONS = ['lrTb', 'tbRl', 'btLr', 'lrTbV', 'tbRlV', 'tbLrV'];
+
     /**
      * @param  list<string>  $allowed
      */

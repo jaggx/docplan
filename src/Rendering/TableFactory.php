@@ -65,12 +65,14 @@ final class TableFactory
     }
 
     /**
-     * @return array<string, int|string>
+     * @return array<string, int|string|bool>
      */
     private function cellStyle(CellPlacement $placement): array
     {
         $cell = $placement->cell;
-        $style = [];
+        // Borders, padding, text direction and noWrap go on every cell of a vertical merge:
+        // Word draws the merged block's bottom edge from its last cell.
+        $style = $this->cellFormat($cell);
         if ($cell->colspan > 1) {
             $style['gridSpan'] = $cell->colspan;
         }
@@ -87,6 +89,39 @@ final class TableFactory
         }
 
         return $style;
+    }
+
+    /**
+     * Shorthand keys come before per-side keys: PHPWord applies a style array key by key,
+     * so this order is what lets a per-side value override its shorthand.
+     *
+     * @return array<string, int|string|bool>
+     */
+    private function cellFormat(CellSpec $cell): array
+    {
+        return array_filter([
+            'borderSize' => $cell->borderSize,
+            'borderColor' => $cell->borderColor,
+            'borderStyle' => $cell->borderStyle,
+            'borderTopSize' => $cell->borderTopSize,
+            'borderTopColor' => $cell->borderTopColor,
+            'borderTopStyle' => $cell->borderTopStyle,
+            'borderLeftSize' => $cell->borderLeftSize,
+            'borderLeftColor' => $cell->borderLeftColor,
+            'borderLeftStyle' => $cell->borderLeftStyle,
+            'borderRightSize' => $cell->borderRightSize,
+            'borderRightColor' => $cell->borderRightColor,
+            'borderRightStyle' => $cell->borderRightStyle,
+            'borderBottomSize' => $cell->borderBottomSize,
+            'borderBottomColor' => $cell->borderBottomColor,
+            'borderBottomStyle' => $cell->borderBottomStyle,
+            'paddingTop' => $cell->paddingTop,
+            'paddingLeft' => $cell->paddingLeft,
+            'paddingRight' => $cell->paddingRight,
+            'paddingBottom' => $cell->paddingBottom,
+            'textDirection' => $cell->textDirection,
+            'noWrap' => $cell->noWrap ? null : false,
+        ], static fn(int|string|bool|null $v): bool => $v !== null);
     }
 
     private function fill(Cell $cell, CellSpec $spec): void

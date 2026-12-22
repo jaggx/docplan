@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Jaggx\DocPlan\Instructions\InvalidField;
 use Jaggx\DocPlan\Instructions\Table\CellPlacement;
 use Jaggx\DocPlan\Instructions\Table\CellSpec;
+use Jaggx\DocPlan\Instructions\Table\Check;
 use Jaggx\DocPlan\Instructions\Table\RowSpec;
 use Jaggx\DocPlan\Instructions\Table\RunSpec;
 use Jaggx\DocPlan\Instructions\Table\TableSpec;
@@ -166,6 +167,15 @@ it('validates enums and colours', function (Closure $make, string $field): void 
     'cell bgColor' => [fn() => new CellSpec('x', bgColor: '#FFF'), 'bgColor'],
     'cell colspan' => [fn() => new CellSpec('x', colspan: 0), 'colspan'],
     'cell rowspan' => [fn() => new CellSpec('x', rowspan: 0), 'rowspan'],
+    'cell borderStyle' => [fn() => new CellSpec('x', borderSize: 4, borderStyle: 'groove'), 'borderStyle'],
+    'cell borderStyle art' => [fn() => new CellSpec('x', borderSize: 4, borderStyle: 'apples'), 'borderStyle'],
+    'cell side style' => [fn() => new CellSpec('x', borderTopSize: 4, borderTopStyle: 'solid'), 'borderTopStyle'],
+    'cell colour without any size' => [fn() => new CellSpec('x', borderColor: 'FF0000'), 'borderColor'],
+    'cell style without any size' => [fn() => new CellSpec('x', borderStyle: 'dashed'), 'borderStyle'],
+    'cell side colour without size' => [fn() => new CellSpec('x', borderLeftSize: 4, borderTopColor: 'FF0000'), 'borderTopColor'],
+    'cell side size negative' => [fn() => new CellSpec('x', borderBottomSize: -1), 'borderBottomSize'],
+    'cell padding negative' => [fn() => new CellSpec('x', paddingLeft: -1), 'paddingLeft'],
+    'cell textDirection' => [fn() => new CellSpec('x', textDirection: 'rl'), 'textDirection'],
     'empty runs' => [fn() => new CellSpec([]), 'content'],
     'non-run content' => [fn() => new CellSpec(['text']), 'content'],
     'non-list runs' => [fn() => new CellSpec(['a' => new RunSpec('x')]), 'content'],
@@ -201,6 +211,33 @@ it('accepts legacy and shorthand-sized table colours', function (): void {
 it('serializes table styles shorthand first', function (): void {
     expect(array_keys(new TableStyle(cellMarginTop: 10, borderTopSize: 12, borderSize: 4, cellMargin: 80, bidiVisual: false)->toArray()))
         ->toBe(['borderSize', 'cellMargin', 'borderTopSize', 'cellMarginTop', 'bidiVisual']);
+});
+
+it('mirrors PHPWord value lists', function (): void {
+    $styles = PhpOffice\PhpWord\SimpleType\Border::values();
+    $directions = array_values(array_filter(
+        new ReflectionClass(PhpOffice\PhpWord\Style\Cell::class)->getConstants(),
+        static fn(string $name): bool => str_starts_with($name, 'TEXT_DIR_'),
+        ARRAY_FILTER_USE_KEY,
+    ));
+    $ours = Check::BORDER_STYLES;
+    $dirs = Check::TEXT_DIRECTIONS;
+    foreach ([&$styles, &$directions, &$ours, &$dirs] as &$list) {
+        sort($list);
+    }
+
+    expect($ours)->toBe($styles)->and($dirs)->toBe($directions);
+});
+
+it('accepts shorthand cell colours with any one side size', function (): void {
+    expect(new CellSpec('x', borderColor: 'FF0000', borderTopSize: 8)->borderColor)->toBe('FF0000')
+        ->and(new CellSpec('x', borderSize: 4, borderTopStyle: 'double')->borderTopStyle)->toBe('double');
+});
+
+it('serializes cell styles and noWrap only when off', function (): void {
+    expect(new CellSpec('x', noWrap: true)->toArray())->toBe('x')
+        ->and(new CellSpec('x', borderSize: 4, borderTopSize: 8, paddingTop: 0, textDirection: 'btLr', noWrap: false)->toArray())
+        ->toBe(['content' => 'x', 'borderSize' => 4, 'borderTopSize' => 8, 'paddingTop' => 0, 'textDirection' => 'btLr', 'noWrap' => false]);
 });
 
 it('accepts every valid enum value', function (): void {

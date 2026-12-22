@@ -259,16 +259,48 @@ final class Parser
         }
 
         $c = $this->object($node, $path);
-        $this->knownKeys($c, $path, ['content', 'alignment', 'bgColor', 'valign', 'colspan', 'rowspan']);
+        $this->knownKeys($c, $path, [
+            'content', 'alignment', 'bgColor', 'valign', 'colspan', 'rowspan',
+            'borderSize', 'borderColor', 'borderStyle',
+            'borderTopSize', 'borderTopColor', 'borderTopStyle',
+            'borderLeftSize', 'borderLeftColor', 'borderLeftStyle',
+            'borderRightSize', 'borderRightColor', 'borderRightStyle',
+            'borderBottomSize', 'borderBottomColor', 'borderBottomStyle',
+            'paddingTop', 'paddingLeft', 'paddingRight', 'paddingBottom',
+            'textDirection', 'noWrap',
+        ]);
 
         $content = $this->cellContent($this->required($c, 'content', $path), "{$path}.content");
-        $alignment = $this->optString($c, 'alignment', $path);
-        $bgColor = $this->optString($c, 'bgColor', $path);
-        $valign = $this->optString($c, 'valign', $path);
-        $colspan = $this->optInt($c, 'colspan', $path) ?? 1;
-        $rowspan = $this->optInt($c, 'rowspan', $path) ?? 1;
 
-        return $this->build($path, fn(): CellSpec => new CellSpec($content, $alignment, $bgColor, $valign, $colspan, $rowspan));
+        return $this->build($path, fn(): CellSpec => new CellSpec(
+            $content,
+            alignment: $this->optString($c, 'alignment', $path),
+            bgColor: $this->optString($c, 'bgColor', $path),
+            valign: $this->optString($c, 'valign', $path),
+            colspan: $this->optInt($c, 'colspan', $path) ?? 1,
+            rowspan: $this->optInt($c, 'rowspan', $path) ?? 1,
+            borderSize: $this->optInt($c, 'borderSize', $path),
+            borderColor: $this->optString($c, 'borderColor', $path),
+            borderStyle: $this->optString($c, 'borderStyle', $path),
+            borderTopSize: $this->optInt($c, 'borderTopSize', $path),
+            borderTopColor: $this->optString($c, 'borderTopColor', $path),
+            borderTopStyle: $this->optString($c, 'borderTopStyle', $path),
+            borderLeftSize: $this->optInt($c, 'borderLeftSize', $path),
+            borderLeftColor: $this->optString($c, 'borderLeftColor', $path),
+            borderLeftStyle: $this->optString($c, 'borderLeftStyle', $path),
+            borderRightSize: $this->optInt($c, 'borderRightSize', $path),
+            borderRightColor: $this->optString($c, 'borderRightColor', $path),
+            borderRightStyle: $this->optString($c, 'borderRightStyle', $path),
+            borderBottomSize: $this->optInt($c, 'borderBottomSize', $path),
+            borderBottomColor: $this->optString($c, 'borderBottomColor', $path),
+            borderBottomStyle: $this->optString($c, 'borderBottomStyle', $path),
+            paddingTop: $this->optInt($c, 'paddingTop', $path),
+            paddingLeft: $this->optInt($c, 'paddingLeft', $path),
+            paddingRight: $this->optInt($c, 'paddingRight', $path),
+            paddingBottom: $this->optInt($c, 'paddingBottom', $path),
+            textDirection: $this->optString($c, 'textDirection', $path),
+            noWrap: $this->optBool($c, 'noWrap', $path) ?? true,
+        ));
     }
 
     /**

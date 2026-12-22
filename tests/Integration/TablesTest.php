@@ -142,6 +142,58 @@ it('styles runs and cells', function (): void {
     expect($xp->evaluate('string(//w:tc//w:pPr/w:jc/@w:val)'))->toBe('end');
 });
 
+it('applies cell borders, padding, text direction and noWrap', function (): void {
+    $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()->row([
+        new CellSpec(
+            'a',
+            borderSize: 4,
+            borderTopSize: 12,
+            borderColor: '00FF00',
+            borderStyle: 'dashed',
+            borderBottomStyle: 'double',
+            paddingTop: 50,
+            paddingLeft: 100,
+            textDirection: 'btLr',
+            noWrap: false,
+        ),
+        'b',
+    ])));
+    $xp = $docx->xpath();
+    $tc = '//w:tr[1]/w:tc[1]/w:tcPr';
+
+    expect($xp->evaluate("string({$tc}/w:tcBorders/w:top/@w:sz)"))->toBe('12')
+        ->and($xp->evaluate("string({$tc}/w:tcBorders/w:left/@w:sz)"))->toBe('4')
+        ->and($xp->evaluate("string({$tc}/w:tcBorders/w:top/@w:val)"))->toBe('dashed')
+        ->and($xp->evaluate("string({$tc}/w:tcBorders/w:bottom/@w:val)"))->toBe('double')
+        ->and($xp->evaluate("string({$tc}/w:tcBorders/w:left/@w:color)"))->toBe('00FF00')
+        ->and($xp->evaluate("string({$tc}/w:tcMar/w:top/@w:w)"))->toBe('50')
+        ->and($xp->evaluate("string({$tc}/w:tcMar/w:start/@w:w)"))->toBe('100')
+        ->and($xp->evaluate("string({$tc}/w:textDirection/@w:val)"))->toBe('btLr')
+        ->and($xp->evaluate("count({$tc}/w:noWrap)"))->toBe(0.0)
+        ->and($xp->evaluate('count(//w:tr[1]/w:tc[2]/w:tcPr/w:noWrap)'))->toBe(1.0);
+});
+
+it('applies per-side cell borders over the shorthand regardless of key order', function (): void {
+    $json = ['version' => 1, 'operations' => [['op' => 'setTable', 'name' => 'summary', 'table' => [
+        'rows' => [['cells' => [['content' => 'a', 'borderTopSize' => 12, 'borderSize' => 4]]]],
+    ]]]];
+    $xp = render('table.docx', $json)->xpath();
+    $tc = '//w:tr[1]/w:tc[1]/w:tcPr';
+
+    expect($xp->evaluate("string({$tc}/w:tcBorders/w:top/@w:sz)"))->toBe('12')
+        ->and($xp->evaluate("string({$tc}/w:tcBorders/w:bottom/@w:sz)"))->toBe('4');
+});
+
+it('repeats cell borders on vertical merge continuations', function (): void {
+    $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()
+        ->row([new CellSpec('m', rowspan: 2, borderBottomSize: 12, bgColor: 'EEEEEE'), 'x'])
+        ->row(['y'])));
+    $xp = $docx->xpath();
+
+    expect($xp->evaluate('string(//w:tr[2]/w:tc[1]/w:tcPr/w:tcBorders/w:bottom/@w:sz)'))->toBe('12')
+        ->and($xp->evaluate('count(//w:tr[2]/w:tc[1]/w:tcPr/w:shd)'))->toBe(0.0);
+});
+
 it('renders plain text cells without escape', function (): void {
     $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()->row(['Plain text', '42'])));
 
