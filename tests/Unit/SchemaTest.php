@@ -71,6 +71,7 @@ it('accepts minimal documents', function (array $document): void {
     'null value' => [docWith(['op' => 'setValue', 'name' => 'a', 'value' => null])],
     'unit-less and auto dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '50%', 'height' => 'auto'])],
     'upper-case dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '3.5CM', 'height' => 'AUTO'])],
+    'row exactHeight false without height' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'exactHeight' => false]]]])],
     'row cantSplit and exactHeight' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'height' => 300, 'cantSplit' => true, 'exactHeight' => true]]]])],
     'table style with every new key' => [styleDoc([
         'borderTopSize' => 12, 'borderTopColor' => 'FF0000', 'borderLeftSize' => 4, 'borderLeftColor' => '00FF00',

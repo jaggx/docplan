@@ -183,7 +183,12 @@
         "exactHeight": { "type": "boolean" }
       },
       "dependencies": {
-        "exactHeight": ["height"]
+        "exactHeight": {
+          "anyOf": [
+            { "properties": { "exactHeight": { "const": false } } },
+            { "required": ["height"] }
+          ]
+        }
       }
     },
     "cell": {
