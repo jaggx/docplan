@@ -158,8 +158,10 @@ break:
 | `resources/schema/v1.json` | `resources/schema/v2.json` |
 
 Stored version 1 JSON is rejected: rebuild it with the producer. In PHP, the constructor parameters follow the
-same names (`new CellSpec('x', gridSpan: 2)`, `new RunSpec('t', underline: 'single', name: 'Arial')`); builder
-methods such as `Table::header()` keep their names.
+same names (`new CellSpec('x', gridSpan: 2)`, `new RunSpec('t', underline: 'single', name: 'Arial')`), and so do
+the public properties: `RowSpec::$header` is now `$tblHeader`, `CellSpec::$colspan` is `$gridSpan`, `RunSpec::$font`
+is `$name`, and `RunSpec::$underline` is a `?string` instead of a `?bool`. Builder methods such as `Table::header()`
+keep their names.
 
 Newly accepted values:
 
