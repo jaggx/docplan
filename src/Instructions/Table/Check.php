@@ -34,4 +34,28 @@ final class Check
             throw InvalidField::of($field, 'must be >= 1');
         }
     }
+
+    public static function nonNegative(string $field, ?int $value): void
+    {
+        if ($value !== null && $value < 0) {
+            throw InvalidField::of($field, 'must be >= 0');
+        }
+    }
+
+    /**
+     * Rejects a border colour or line type that would draw nothing because none of its sizes is set.
+     */
+    public static function needsSize(string $field, ?string $value, string $requirement, ?int ...$sizes): void
+    {
+        if ($value === null) {
+            return;
+        }
+        foreach ($sizes as $size) {
+            if ($size !== null) {
+                return;
+            }
+        }
+
+        throw InvalidField::of($field, "requires {$requirement}");
+    }
 }

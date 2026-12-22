@@ -176,6 +176,14 @@ it('validates enums and colours', function (Closure $make, string $field): void 
     'style alignment' => [fn() => new TableStyle(alignment: 'both'), 'alignment'],
     'style layout' => [fn() => new TableStyle(layout: 'grid'), 'layout'],
     'style borderColor' => [fn() => new TableStyle(borderColor: 'GG0000'), 'borderColor'],
+    'style borderSize negative' => [fn() => new TableStyle(borderSize: -1), 'borderSize'],
+    'style cellMargin negative' => [fn() => new TableStyle(cellMargin: -1), 'cellMargin'],
+    'style side size negative' => [fn() => new TableStyle(borderInsideVSize: -1), 'borderInsideVSize'],
+    'style side colour' => [fn() => new TableStyle(borderTopSize: 4, borderTopColor: 'red'), 'borderTopColor'],
+    'style side colour without size' => [fn() => new TableStyle(borderTopColor: 'FF0000'), 'borderTopColor'],
+    'style margin side negative' => [fn() => new TableStyle(cellMarginLeft: -5), 'cellMarginLeft'],
+    'style cellSpacing negative' => [fn() => new TableStyle(cellSpacing: -1), 'cellSpacing'],
+    'style indent negative' => [fn() => new TableStyle(indent: -1), 'indent'],
     'row without cells' => [fn() => new RowSpec([]), 'cells'],
     'row with non-cells' => [fn() => new RowSpec(['x']), 'cells'],
     'table without rows' => [fn() => new TableSpec(null, [], []), 'rows'],
@@ -183,6 +191,17 @@ it('validates enums and colours', function (Closure $make, string $field): void 
     'column zero' => [fn() => new TableSpec(null, [0], [tableRow(new CellSpec('x'))]), 'columns'],
     'columns not list' => [fn() => new TableSpec(null, ['a' => 100], [tableRow(new CellSpec('x'))]), 'columns'],
 ]);
+
+it('accepts legacy and shorthand-sized table colours', function (): void {
+    expect(new TableStyle(borderColor: 'FF0000')->borderColor)->toBe('FF0000')
+        ->and(new TableStyle(borderSize: 4, borderInsideHColor: 'FF0000')->borderInsideHColor)->toBe('FF0000')
+        ->and(new TableStyle(borderSize: 0, cellMargin: 0)->toArray())->toBe(['borderSize' => 0, 'cellMargin' => 0]);
+});
+
+it('serializes table styles shorthand first', function (): void {
+    expect(array_keys(new TableStyle(cellMarginTop: 10, borderTopSize: 12, borderSize: 4, cellMargin: 80, bidiVisual: false)->toArray()))
+        ->toBe(['borderSize', 'cellMargin', 'borderTopSize', 'cellMarginTop', 'bidiVisual']);
+});
 
 it('accepts every valid enum value', function (): void {
     foreach (['start', 'center', 'end', 'both'] as $alignment) {

@@ -63,6 +63,26 @@ it('applies an inline table style', function (): void {
     expect($docx->xpath()->evaluate('string(//w:tblPr/w:tblLayout/@w:type)'))->toBe('fixed');
 });
 
+it('applies per-side table borders, margins, spacing, indent and bidi', function (): void {
+    $json = ['version' => 1, 'operations' => [['op' => 'setTable', 'name' => 'summary', 'table' => [
+        'style' => ['borderTopSize' => 12, 'borderSize' => 4, 'borderColor' => '000000', 'borderInsideHColor' => 'FF0000',
+            'cellMarginLeft' => 200, 'cellMargin' => 80, 'cellSpacing' => 20, 'indent' => 240, 'bidiVisual' => true],
+        'rows' => [['cells' => ['a', 'b']], ['cells' => ['c', 'd']]],
+    ]]]];
+    $xp = render('table.docx', $json)->xpath();
+
+    expect($xp->evaluate('string(//w:tblBorders/w:top/@w:sz)'))->toBe('12')
+        ->and($xp->evaluate('string(//w:tblBorders/w:left/@w:sz)'))->toBe('4')
+        ->and($xp->evaluate('string(//w:tblBorders/w:insideH/@w:color)'))->toBe('FF0000')
+        ->and($xp->evaluate('string(//w:tblBorders/w:insideV/@w:color)'))->toBe('000000')
+        ->and($xp->evaluate('string(//w:tblCellMar/w:left/@w:w)'))->toBe('200')
+        ->and($xp->evaluate('string(//w:tblCellMar/w:top/@w:w)'))->toBe('80')
+        ->and($xp->evaluate('string(//w:tblPr/w:tblCellSpacing/@w:w)'))->toBe('20')
+        ->and($xp->evaluate('string(//w:tblPr/w:tblInd/@w:w)'))->toBe('240')
+        ->and($xp->evaluate('string(//w:tblPr/w:tblInd/@w:type)'))->toBe('dxa')
+        ->and($xp->evaluate('string(//w:tblPr/w:bidiVisual/@w:val)'))->toBe('1');
+});
+
 it('marks header rows', function (): void {
     $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()
         ->header(['H1', 'H2'], 400)

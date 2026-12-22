@@ -123,13 +123,40 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "borderSize": { "type": "integer" },
+        "borderSize": { "type": "integer", "minimum": 0 },
         "borderColor": { "$ref": "#/definitions/hexColor" },
         "width": { "type": "integer" },
         "unit": { "enum": ["auto", "pct", "dxa"] },
         "alignment": { "enum": ["start", "center", "end"] },
-        "cellMargin": { "type": "integer" },
-        "layout": { "enum": ["fixed", "autofit"] }
+        "cellMargin": { "type": "integer", "minimum": 0 },
+        "layout": { "enum": ["fixed", "autofit"] },
+        "borderTopSize": { "type": "integer", "minimum": 0 },
+        "borderTopColor": { "$ref": "#/definitions/hexColor" },
+        "borderLeftSize": { "type": "integer", "minimum": 0 },
+        "borderLeftColor": { "$ref": "#/definitions/hexColor" },
+        "borderRightSize": { "type": "integer", "minimum": 0 },
+        "borderRightColor": { "$ref": "#/definitions/hexColor" },
+        "borderBottomSize": { "type": "integer", "minimum": 0 },
+        "borderBottomColor": { "$ref": "#/definitions/hexColor" },
+        "borderInsideHSize": { "type": "integer", "minimum": 0 },
+        "borderInsideHColor": { "$ref": "#/definitions/hexColor" },
+        "borderInsideVSize": { "type": "integer", "minimum": 0 },
+        "borderInsideVColor": { "$ref": "#/definitions/hexColor" },
+        "cellMarginTop": { "type": "integer", "minimum": 0 },
+        "cellMarginLeft": { "type": "integer", "minimum": 0 },
+        "cellMarginRight": { "type": "integer", "minimum": 0 },
+        "cellMarginBottom": { "type": "integer", "minimum": 0 },
+        "cellSpacing": { "type": "integer", "minimum": 0 },
+        "indent": { "type": "integer", "minimum": 0 },
+        "bidiVisual": { "type": "boolean" }
+      },
+      "dependencies": {
+        "borderTopColor": { "anyOf": [{ "required": ["borderTopSize"] }, { "required": ["borderSize"] }] },
+        "borderLeftColor": { "anyOf": [{ "required": ["borderLeftSize"] }, { "required": ["borderSize"] }] },
+        "borderRightColor": { "anyOf": [{ "required": ["borderRightSize"] }, { "required": ["borderSize"] }] },
+        "borderBottomColor": { "anyOf": [{ "required": ["borderBottomSize"] }, { "required": ["borderSize"] }] },
+        "borderInsideHColor": { "anyOf": [{ "required": ["borderInsideHSize"] }, { "required": ["borderSize"] }] },
+        "borderInsideVColor": { "anyOf": [{ "required": ["borderInsideVSize"] }, { "required": ["borderSize"] }] }
       }
     },
     "row": {

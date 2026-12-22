@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Jaggx\DocPlan\Rendering;
 
+use PhpOffice\PhpWord\ComplexType\TblWidth as TblWidthComplexType;
 use PhpOffice\PhpWord\Element\Cell;
 use PhpOffice\PhpWord\Element\Table;
+use PhpOffice\PhpWord\SimpleType\TblWidth;
 use Jaggx\DocPlan\Instructions\Table\CellPlacement;
 use Jaggx\DocPlan\Instructions\Table\CellSpec;
 use Jaggx\DocPlan\Instructions\Table\RunSpec;
@@ -40,11 +42,17 @@ final class TableFactory
     }
 
     /**
-     * @return array<string, int|string>
+     * @return array<string, int|string|bool|TblWidthComplexType>
      */
     private function tableStyle(TableStyle $style): array
     {
-        return $style->toArray();
+        $array = $style->toArray();
+        if ($style->indent !== null) {
+            // Style\Table::setIndent() only takes a TblWidth object.
+            $array['indent'] = new TblWidthComplexType($style->indent, TblWidth::TWIP);
+        }
+
+        return $array;
     }
 
     private function width(TableSpec $spec, CellPlacement $placement): ?int

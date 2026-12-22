@@ -45,6 +45,15 @@ function tableDoc(array|string $cell): array
     return docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => [$cell]]]]]);
 }
 
+/**
+ * @param  array<string, mixed>  $style
+ * @return array<string, mixed>
+ */
+function styleDoc(array $style): array
+{
+    return docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => $style, 'rows' => [['cells' => ['x']]]]]);
+}
+
 it('is valid JSON with the published id', function (): void {
     $schema = json_decode((string) file_get_contents(schemaPath()), true, 512, JSON_THROW_ON_ERROR);
 
@@ -63,6 +72,15 @@ it('accepts minimal documents', function (array $document): void {
     'unit-less and auto dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '50%', 'height' => 'auto'])],
     'upper-case dimensions' => [docWith(['op' => 'setImage', 'name' => 'a', 'src' => 'data:image/png;base64,AAAA', 'width' => '3.5CM', 'height' => 'AUTO'])],
     'row cantSplit and exactHeight' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'height' => 300, 'cantSplit' => true, 'exactHeight' => true]]]])],
+    'table style with every new key' => [styleDoc([
+        'borderTopSize' => 12, 'borderTopColor' => 'FF0000', 'borderLeftSize' => 4, 'borderLeftColor' => '00FF00',
+        'borderRightSize' => 4, 'borderRightColor' => '0000FF', 'borderBottomSize' => 4, 'borderBottomColor' => '000000',
+        'borderInsideHSize' => 2, 'borderInsideHColor' => 'CCCCCC', 'borderInsideVSize' => 2, 'borderInsideVColor' => 'CCCCCC',
+        'cellMarginTop' => 0, 'cellMarginLeft' => 100, 'cellMarginRight' => 100, 'cellMarginBottom' => 0,
+        'cellSpacing' => 20, 'indent' => 240, 'bidiVisual' => true,
+    ])],
+    'table side colour with shorthand size' => [styleDoc(['borderSize' => 4, 'borderInsideHColor' => 'FF0000'])],
+    'legacy table borderColor alone' => [styleDoc(['borderColor' => 'FF0000'])],
     'table style name' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => 'Grid', 'rows' => [['cells' => ['x']]]]])],
 ]);
 
@@ -113,5 +131,12 @@ it('rejects what the parser rejects', function (array $document): void {
     'bad style unit' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['unit' => 'em'], 'rows' => [['cells' => ['x']]]]])],
     'bad style layout' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['layout' => 'grid'], 'rows' => [['cells' => ['x']]]]])],
     'exactHeight without height' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['rows' => [['cells' => ['x'], 'exactHeight' => true]]]])],
+    'table side colour without size' => [styleDoc(['borderTopColor' => 'FF0000'])],
+    'negative cellSpacing' => [styleDoc(['cellSpacing' => -1])],
+    'negative table borderSize' => [styleDoc(['borderSize' => -1])],
+    'table borderStyle' => [styleDoc(['borderStyle' => 'dashed'])],
+    'table bgColor' => [styleDoc(['bgColor' => 'FF0000'])],
+    'table firstRow' => [styleDoc(['firstRow' => []])],
+    'table position' => [styleDoc(['position' => []])],
     'operations as object' => [['version' => 1, 'operations' => ['a' => 1]]],
 ]);

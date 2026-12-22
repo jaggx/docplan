@@ -193,16 +193,42 @@ final class Parser
         }
 
         $s = $this->object($node, $path);
-        $this->knownKeys($s, $path, ['borderSize', 'borderColor', 'width', 'unit', 'alignment', 'cellMargin', 'layout']);
+        $this->knownKeys($s, $path, [
+            'borderSize', 'borderColor', 'width', 'unit', 'alignment', 'cellMargin', 'layout',
+            'borderTopSize', 'borderTopColor', 'borderLeftSize', 'borderLeftColor',
+            'borderRightSize', 'borderRightColor', 'borderBottomSize', 'borderBottomColor',
+            'borderInsideHSize', 'borderInsideHColor', 'borderInsideVSize', 'borderInsideVColor',
+            'cellMarginTop', 'cellMarginLeft', 'cellMarginRight', 'cellMarginBottom',
+            'cellSpacing', 'indent', 'bidiVisual',
+        ]);
 
         return $this->build($path, fn(): TableStyle => new TableStyle(
-            $this->optInt($s, 'borderSize', $path),
-            $this->optString($s, 'borderColor', $path),
-            $this->optInt($s, 'width', $path),
-            $this->optString($s, 'unit', $path),
-            $this->optString($s, 'alignment', $path),
-            $this->optInt($s, 'cellMargin', $path),
-            $this->optString($s, 'layout', $path),
+            borderSize: $this->optInt($s, 'borderSize', $path),
+            borderColor: $this->optString($s, 'borderColor', $path),
+            width: $this->optInt($s, 'width', $path),
+            unit: $this->optString($s, 'unit', $path),
+            alignment: $this->optString($s, 'alignment', $path),
+            cellMargin: $this->optInt($s, 'cellMargin', $path),
+            layout: $this->optString($s, 'layout', $path),
+            borderTopSize: $this->optInt($s, 'borderTopSize', $path),
+            borderTopColor: $this->optString($s, 'borderTopColor', $path),
+            borderLeftSize: $this->optInt($s, 'borderLeftSize', $path),
+            borderLeftColor: $this->optString($s, 'borderLeftColor', $path),
+            borderRightSize: $this->optInt($s, 'borderRightSize', $path),
+            borderRightColor: $this->optString($s, 'borderRightColor', $path),
+            borderBottomSize: $this->optInt($s, 'borderBottomSize', $path),
+            borderBottomColor: $this->optString($s, 'borderBottomColor', $path),
+            borderInsideHSize: $this->optInt($s, 'borderInsideHSize', $path),
+            borderInsideHColor: $this->optString($s, 'borderInsideHColor', $path),
+            borderInsideVSize: $this->optInt($s, 'borderInsideVSize', $path),
+            borderInsideVColor: $this->optString($s, 'borderInsideVColor', $path),
+            cellMarginTop: $this->optInt($s, 'cellMarginTop', $path),
+            cellMarginLeft: $this->optInt($s, 'cellMarginLeft', $path),
+            cellMarginRight: $this->optInt($s, 'cellMarginRight', $path),
+            cellMarginBottom: $this->optInt($s, 'cellMarginBottom', $path),
+            cellSpacing: $this->optInt($s, 'cellSpacing', $path),
+            indent: $this->optInt($s, 'indent', $path),
+            bidiVisual: $this->optBool($s, 'bidiVisual', $path),
         ));
     }
 
