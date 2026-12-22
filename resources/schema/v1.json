@@ -24,7 +24,7 @@
   "definitions": {
     "name": { "type": "string", "minLength": 1 },
     "limit": { "type": "integer", "minimum": 1 },
-    "hexColor": { "type": "string", "pattern": "^[0-9A-Fa-f]{6}$" },
+    "hexColor": { "oneOf": [{ "type": "string", "pattern": "^[0-9A-Fa-f]{6}$" }, { "const": "auto" }] },
     "dimension": {
       "oneOf": [
         { "type": "integer", "minimum": 1 },
@@ -129,7 +129,7 @@
         "borderSize": { "type": "integer", "minimum": 0 },
         "borderColor": { "$ref": "#/definitions/hexColor" },
         "width": { "type": "integer" },
-        "unit": { "enum": ["auto", "pct", "dxa"] },
+        "unit": { "enum": ["nil", "auto", "pct", "dxa"] },
         "alignment": { "enum": ["start", "center", "end"] },
         "cellMargin": { "type": "integer", "minimum": 0 },
         "layout": { "enum": ["fixed", "autofit"] },
@@ -206,9 +206,9 @@
             }
           ]
         },
-        "alignment": { "enum": ["start", "center", "end", "both"] },
+        "alignment": { "enum": ["start", "center", "end", "both", "mediumKashida", "distribute", "numTab", "highKashida", "lowKashida", "thaiDistribute"] },
         "bgColor": { "$ref": "#/definitions/hexColor" },
-        "valign": { "enum": ["top", "center", "bottom"] },
+        "valign": { "enum": ["top", "center", "both", "bottom"] },
         "colspan": { "type": "integer", "minimum": 1 },
         "rowspan": { "type": "integer", "minimum": 1 },
         "borderSize": { "type": "integer", "minimum": 0 },

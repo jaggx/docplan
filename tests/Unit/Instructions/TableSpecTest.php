@@ -142,8 +142,8 @@ it('reports the field and reason of a cell error', function (): void {
         new CellSpec('x', alignment: 'middle');
     } catch (InvalidField $e) {
         expect($e->field)->toBe('alignment')
-            ->and($e->reason)->toBe('must be one of start, center, end, both')
-            ->and($e->getMessage())->toBe('alignment: must be one of start, center, end, both');
+            ->and($e->reason)->toBe('must be one of start, center, end, both, mediumKashida, distribute, numTab, highKashida, lowKashida, thaiDistribute')
+            ->and($e->getMessage())->toStartWith('alignment: must be one of start, center, end, both, mediumKashida');
 
         return;
     }
@@ -249,6 +249,32 @@ it('accepts every valid enum value', function (): void {
     }
     expect(new RunSpec('x', color: 'c00000', size: 10.5)->color)->toBe('c00000');
 });
+
+it('accepts PHPWord values', function (Closure $make): void {
+    expect($make())->toBeObject();
+})->with([
+    'valign both' => [fn() => new CellSpec('x', valign: 'both')],
+    'alignment distribute' => [fn() => new CellSpec('x', alignment: 'distribute')],
+    'alignment thaiDistribute' => [fn() => new CellSpec('x', alignment: 'thaiDistribute')],
+    'unit nil' => [fn() => new TableStyle(unit: 'nil')],
+    'cell bgColor auto' => [fn() => new CellSpec('x', bgColor: 'auto')],
+    'cell borderColor auto' => [fn() => new CellSpec('x', borderSize: 4, borderColor: 'auto')],
+    'run color auto' => [fn() => new RunSpec('x', color: 'auto')],
+    'table borderColor auto' => [fn() => new TableStyle(borderSize: 4, borderColor: 'auto')],
+]);
+
+it('rejects deprecated and unknown values', function (Closure $make, string $field): void {
+    expect($make)->toThrow(function (InvalidField $e) use ($field): void {
+        expect($e->field)->toBe($field);
+    });
+})->with([
+    'cell alignment left' => [fn() => new CellSpec('x', alignment: 'left'), 'alignment'],
+    'cell alignment right' => [fn() => new CellSpec('x', alignment: 'right'), 'alignment'],
+    'cell alignment justify' => [fn() => new CellSpec('x', alignment: 'justify'), 'alignment'],
+    'table alignment both' => [fn() => new TableStyle(alignment: 'both'), 'alignment'],
+    'colour AUTO' => [fn() => new CellSpec('x', bgColor: 'AUTO'), 'bgColor'],
+    'colour red' => [fn() => new RunSpec('x', color: 'red'), 'color'],
+]);
 
 it('serializes compactly', function (): void {
     expect(new CellSpec('x')->toArray())->toBe('x')

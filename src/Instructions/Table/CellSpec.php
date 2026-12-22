@@ -60,14 +60,14 @@ final readonly class CellSpec
         }
         $this->content = $content;
 
-        Check::oneOf('alignment', $alignment, ['start', 'center', 'end', 'both']);
-        Check::oneOf('valign', $valign, ['top', 'center', 'bottom']);
-        Check::hex('bgColor', $bgColor);
+        Check::oneOf('alignment', $alignment, Check::PARAGRAPH_ALIGNMENTS);
+        Check::oneOf('valign', $valign, Check::VERTICAL_ALIGNMENTS);
+        Check::color('bgColor', $bgColor);
         Check::positive('colspan', $colspan);
         Check::positive('rowspan', $rowspan);
 
         Check::nonNegative('borderSize', $borderSize);
-        Check::hex('borderColor', $borderColor);
+        Check::color('borderColor', $borderColor);
         Check::oneOf('borderStyle', $borderStyle, Check::BORDER_STYLES);
         foreach (self::SIDES as $side) {
             /** @var ?int $size */
@@ -77,7 +77,7 @@ final readonly class CellSpec
             /** @var ?string $style */
             $style = $this->{"border{$side}Style"};
             Check::nonNegative("border{$side}Size", $size);
-            Check::hex("border{$side}Color", $color);
+            Check::color("border{$side}Color", $color);
             Check::oneOf("border{$side}Style", $style, Check::BORDER_STYLES);
             Check::needsSize("border{$side}Color", $color, "border{$side}Size or borderSize", $size, $borderSize);
             Check::needsSize("border{$side}Style", $style, "border{$side}Size or borderSize", $size, $borderSize);

@@ -126,23 +126,23 @@ it('text directions match Style\Cell::TEXT_DIR_*', function (): void {
 it('paragraph alignments match non-deprecated Jc', function (): void {
     expect(Check::PARAGRAPH_ALIGNMENTS)
         ->toEqualCanonicalizing(array_values(array_diff(Jc::values(), ['left', 'right', 'justify'])));
-})->skip('until Task 2');
+});
 
 it('vertical alignments match VerticalJc', function (): void {
     expect(Check::VERTICAL_ALIGNMENTS)->toEqualCanonicalizing(VerticalJc::values());
-})->skip('until Task 2');
+});
 
 it('table alignments match JcTable', function (): void {
     expect(Check::TABLE_ALIGNMENTS)->toEqualCanonicalizing(JcTable::values());
-})->skip('until Task 2');
+});
 
 it('table width units match TblWidth', function (): void {
     expect(Check::TABLE_WIDTH_UNITS)->toEqualCanonicalizing(TblWidth::values());
-})->skip('until Task 2');
+});
 
 it('table layouts match Style\Table::LAYOUT_*', function (): void {
     expect(Check::TABLE_LAYOUTS)->toEqualCanonicalizing(prefixedConstants(Style\Table::class, 'LAYOUT_'));
-})->skip('until Task 2');
+});
 
 it('underlines match Style\Font::UNDERLINE_*', function (): void {
     expect(Check::UNDERLINES)->toEqualCanonicalizing(prefixedConstants(Style\Font::class, 'UNDERLINE_'));

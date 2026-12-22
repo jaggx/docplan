@@ -17,7 +17,7 @@ final readonly class RunSpec
         public ?string $color = null,
         public ?string $font = null,
     ) {
-        Check::hex('color', $color);
+        Check::color('color', $color);
         if ($size !== null && $size <= 0) {
             throw InvalidField::of('size', 'must be > 0');
         }

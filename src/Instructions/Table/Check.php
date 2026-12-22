@@ -23,6 +23,24 @@ final class Check
     /** PHPWord's Style\Cell::TEXT_DIR_* values. */
     public const array TEXT_DIRECTIONS = ['lrTb', 'tbRl', 'btLr', 'lrTbV', 'tbRlV', 'tbLrV'];
 
+    /** PHPWord's SimpleType\Jc values, without the deprecated left, right and justify. */
+    public const array PARAGRAPH_ALIGNMENTS = [
+        'start', 'center', 'end', 'both', 'mediumKashida', 'distribute', 'numTab', 'highKashida', 'lowKashida',
+        'thaiDistribute',
+    ];
+
+    /** PHPWord's SimpleType\VerticalJc values. */
+    public const array VERTICAL_ALIGNMENTS = ['top', 'center', 'both', 'bottom'];
+
+    /** PHPWord's SimpleType\JcTable values. */
+    public const array TABLE_ALIGNMENTS = ['start', 'center', 'end'];
+
+    /** PHPWord's SimpleType\TblWidth values. */
+    public const array TABLE_WIDTH_UNITS = ['nil', 'auto', 'pct', 'dxa'];
+
+    /** PHPWord's Style\Table::LAYOUT_* values. */
+    public const array TABLE_LAYOUTS = ['autofit', 'fixed'];
+
     /**
      * @param  list<string>  $allowed
      */
@@ -33,10 +51,13 @@ final class Check
         }
     }
 
-    public static function hex(string $field, ?string $value): void
+    /**
+     * A 6-digit hex colour, or exactly "auto" (OOXML enum values are case-sensitive).
+     */
+    public static function color(string $field, ?string $value): void
     {
-        if ($value !== null && preg_match('/^[0-9A-Fa-f]{6}$/', $value) !== 1) {
-            throw InvalidField::of($field, 'must be a 6-digit hex colour');
+        if ($value !== null && $value !== 'auto' && preg_match('/^[0-9A-Fa-f]{6}$/', $value) !== 1) {
+            throw InvalidField::of($field, 'must be a 6-digit hex colour or auto');
         }
     }
 

@@ -37,11 +37,11 @@ final readonly class TableStyle
         public ?bool $bidiVisual = null,
     ) {
         Check::nonNegative('borderSize', $borderSize);
-        Check::hex('borderColor', $borderColor);
-        Check::oneOf('unit', $unit, ['auto', 'pct', 'dxa']);
-        Check::oneOf('alignment', $alignment, ['start', 'center', 'end']);
+        Check::color('borderColor', $borderColor);
+        Check::oneOf('unit', $unit, Check::TABLE_WIDTH_UNITS);
+        Check::oneOf('alignment', $alignment, Check::TABLE_ALIGNMENTS);
         Check::nonNegative('cellMargin', $cellMargin);
-        Check::oneOf('layout', $layout, ['fixed', 'autofit']);
+        Check::oneOf('layout', $layout, Check::TABLE_LAYOUTS);
 
         foreach (self::SIDES as $side) {
             /** @var ?int $size */
@@ -49,7 +49,7 @@ final readonly class TableStyle
             /** @var ?string $color */
             $color = $this->{"border{$side}Color"};
             Check::nonNegative("border{$side}Size", $size);
-            Check::hex("border{$side}Color", $color);
+            Check::color("border{$side}Color", $color);
             Check::needsSize("border{$side}Color", $color, "border{$side}Size or borderSize", $size, $borderSize);
         }
 

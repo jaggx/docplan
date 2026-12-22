@@ -93,6 +93,7 @@ it('accepts minimal documents', function (array $document): void {
     ])],
     'cell shorthand colour with one side size' => [tableDoc(['content' => 'x', 'borderColor' => 'FF0000', 'borderTopSize' => 8])],
     'cell side style with shorthand size' => [tableDoc(['content' => 'x', 'borderSize' => 4, 'borderTopStyle' => 'double'])],
+    'PHPWord-only values' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => ['unit' => 'nil'], 'rows' => [['cells' => [['content' => 'x', 'valign' => 'both', 'bgColor' => 'auto']]]]]])],
     'table style name' => [docWith(['op' => 'setTable', 'name' => 't', 'table' => ['style' => 'Grid', 'rows' => [['cells' => ['x']]]]])],
 ]);
 
@@ -129,6 +130,7 @@ it('rejects what the parser rejects', function (array $document): void {
     'escape as string' => [['version' => 1, 'operations' => [], 'options' => ['escape' => 'yes']]],
     'empty macroOpening' => [['version' => 1, 'operations' => [], 'options' => ['macroOpening' => '']]],
     'bad cell alignment' => [tableDoc(['content' => 'x', 'alignment' => 'left'])],
+    'upper-case auto colour' => [tableDoc(['content' => 'x', 'bgColor' => 'AUTO'])],
     'bad valign' => [tableDoc(['content' => 'x', 'valign' => 'middle'])],
     'bad bgColor' => [tableDoc(['content' => 'x', 'bgColor' => '#F2F2F2'])],
     'bad run colour' => [tableDoc(['content' => [['text' => 'x', 'color' => 'red']]])],

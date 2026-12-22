@@ -142,6 +142,17 @@ it('styles runs and cells', function (): void {
     expect($xp->evaluate('string(//w:tc//w:pPr/w:jc/@w:val)'))->toBe('end');
 });
 
+it('renders PHPWord-only values', function (): void {
+    $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()->row([
+        new CellSpec([new RunSpec('x', color: 'auto')], bgColor: 'auto', valign: 'both'),
+    ])));
+
+    $xp = $docx->xpath();
+    expect($xp->evaluate('count(//w:tcPr/w:vAlign[@w:val="both"])'))->toBe(1.0);
+    expect($xp->evaluate('count(//w:tcPr/w:shd[@w:fill="auto"])'))->toBe(1.0);
+    expect($xp->evaluate('count(//w:rPr/w:color[@w:val="auto"])'))->toBe(1.0);
+});
+
 it('applies cell borders, padding, text direction and noWrap', function (): void {
     $docx = render('table.docx', DocPlan::instructions()->table('summary', Table::make()->row([
         new CellSpec(
