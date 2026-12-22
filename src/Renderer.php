@@ -54,11 +54,11 @@ final class Renderer
             $state->apply($instructions->options);
             foreach ($instructions->operations as $op) {
                 match (true) {
-                    $op instanceof SetValue => (new SetValueHandler())->apply($tp, $op),
-                    $op instanceof CloneBlock => (new CloneBlockHandler())->apply($tp, $op),
-                    $op instanceof DeleteBlock => (new DeleteBlockHandler())->apply($tp, $op),
-                    $op instanceof SetImage => (new SetImageHandler($store))->apply($tp, $op),
-                    $op instanceof SetTable => (new SetTableHandler(new TableFactory()))->apply($tp, $op),
+                    $op instanceof SetValue => new SetValueHandler()->apply($tp, $op),
+                    $op instanceof CloneBlock => new CloneBlockHandler()->apply($tp, $op),
+                    $op instanceof DeleteBlock => new DeleteBlockHandler()->apply($tp, $op),
+                    $op instanceof SetImage => new SetImageHandler($store)->apply($tp, $op),
+                    $op instanceof SetTable => new SetTableHandler(new TableFactory())->apply($tp, $op),
                     default => throw new LogicException('Unknown operation ' . $op::class),
                 };
             }
@@ -95,7 +95,7 @@ final class Renderer
         ?int $maxImageBytes = null,
         ?string $tempDirectory = null,
     ): void {
-        (new self($maxImageBytes, $tempDirectory))
+        new self($maxImageBytes, $tempDirectory)
             ->apply(new TemplateProcessor($templatePath), $instructions)
             ->saveAs($outputPath);
     }

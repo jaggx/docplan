@@ -96,7 +96,7 @@ value is a nested block (one level deep). The low-level `setValue`, `setImage`, 
 ```php
 use Jaggx\DocPlan\Renderer;
 
-$rendered = (new Renderer(maxImageBytes: null))->apply($templateProcessor, $json); // string|array|Instructions
+$rendered = new Renderer(maxImageBytes: null)->apply($templateProcessor, $json); // string|array|Instructions
 $rendered->saveAs('/out/report.docx');   // or ->save(): string (temp path), ->processor(): TemplateProcessor
 
 Renderer::render('/tpl/report.docx', $json, '/out/report.docx'); // convenience wrapper

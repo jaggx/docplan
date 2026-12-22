@@ -20,7 +20,7 @@ afterEach(function (): void {
 it('restores delimiters and escaping after apply', function (): void {
     Settings::setOutputEscapingEnabled(false);
 
-    (new Renderer())->apply(
+    new Renderer()->apply(
         new TemplateProcessor(fixture('values.docx')),
         DocPlan::instructions()->escape(true)->macroChars('{{', '}}')->build(),
     );
@@ -32,7 +32,7 @@ it('restores delimiters and escaping after apply', function (): void {
 it('leaves escaping untouched when not set', function (): void {
     Settings::setOutputEscapingEnabled(true);
 
-    (new Renderer())->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
+    new Renderer()->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
 
     expect(Settings::isOutputEscapingEnabled())->toBeTrue();
 });
@@ -46,7 +46,7 @@ it('restores after a failing op', function (): void {
         }
     };
 
-    $apply = fn() => (new Renderer())->apply(
+    $apply = fn() => new Renderer()->apply(
         $tp,
         DocPlan::instructions()->escape(true)->macroChars('{{', '}}')->setValue('customer', 'x')->build(),
     );
@@ -65,7 +65,7 @@ it('does not write escaping back when no escape option was given', function (): 
         }
     };
 
-    (new Renderer())->apply($tp, DocPlan::instructions()->setValue('customer', 'x')->build());
+    new Renderer()->apply($tp, DocPlan::instructions()->setValue('customer', 'x')->build());
 
     expect(Settings::isOutputEscapingEnabled())->toBeFalse();
 });

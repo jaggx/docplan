@@ -1,1 +1,6 @@
-{"preset": "per"}
+{
+    "preset": "per",
+    "rules": {
+        "new_expression_parentheses": true
+    }
+}

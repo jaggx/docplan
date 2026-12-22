@@ -6,7 +6,7 @@ use PhpOffice\PhpWord\TemplateProcessor;
 use Tests\Support\Docx;
 
 it('fixtures expose their placeholders', function (): void {
-    $variables = (new TemplateProcessor(fixture('values.docx')))->getVariables();
+    $variables = new TemplateProcessor(fixture('values.docx'))->getVariables();
 
     expect(array_values($variables))->toBe(['customer', 'note'])
         ->and(Docx::open(fixture('table.docx'))->text())->toBe("Before\n\${summary}\nAfter");

@@ -49,13 +49,13 @@ it('omits empty options and null fields', function () {
 });
 
 it('encodes json with unicode and zero fractions intact', function () {
-    $json = (new Instructions(new Options(), [new SetValue('n', 'Città'), new SetValue('f', 1.0), new SetValue('u', 'a/b')]))->toJson();
+    $json = new Instructions(new Options(), [new SetValue('n', 'Città'), new SetValue('f', 1.0), new SetValue('u', 'a/b')])->toJson();
 
     expect($json)->toContain('"Città"')->toContain('1.0')->toContain('"a/b"');
 });
 
 it('accepts extra json flags', function () {
-    expect((new Instructions(new Options(), []))->toJson(JSON_PRETTY_PRINT))->toContain("\n");
+    expect(new Instructions(new Options(), [])->toJson(JSON_PRETTY_PRINT))->toContain("\n");
 });
 
 it('rejects invalid operation fields', function (Closure $make, string $field, string $reason) {
@@ -83,9 +83,9 @@ it('accepts valid dimensions and a zero count', function () {
     $png = ImageData::fromBytes("\x89PNG\r\n\x1a\nx");
 
     foreach (['auto', 'AUTO', '12', '1.5cm', '50%', '10px'] as $dim) {
-        expect((new SetImage('a', $png, $dim))->width)->toBe($dim);
+        expect(new SetImage('a', $png, $dim)->width)->toBe($dim);
     }
-    expect((new CloneBlock('a', 0))->count)->toBe(0);
+    expect(new CloneBlock('a', 0)->count)->toBe(0);
 });
 
 it('rejects non-operations in Instructions', function () {

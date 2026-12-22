@@ -57,7 +57,7 @@ final readonly class Instructions
      */
     public static function fromArray(array $data): self
     {
-        return (new Parser())->parse($data);
+        return new Parser()->parse($data);
     }
 
     public static function fromJson(string $json): self

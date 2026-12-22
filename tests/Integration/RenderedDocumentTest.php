@@ -7,7 +7,7 @@ use Jaggx\DocPlan\Renderer;
 use Jaggx\DocPlan\DocPlan;
 
 it('refuses to save twice', function (): void {
-    $doc = (new Renderer())->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
+    $doc = new Renderer()->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
     $out = tempnam(sys_get_temp_dir(), 'xtpl');
     $dir = $doc->tempDirectory();
 
@@ -20,7 +20,7 @@ it('refuses to save twice', function (): void {
 });
 
 it('removes its temp directory on destruct without save', function (): void {
-    $doc = (new Renderer())->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
+    $doc = new Renderer()->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
     $dir = $doc->tempDirectory();
     expect(is_dir($dir))->toBeTrue();
 
@@ -38,7 +38,7 @@ it('renders statically to a file', function (): void {
 });
 
 it('throws when the output cannot be written', function (): void {
-    $doc = (new Renderer())->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
+    $doc = new Renderer()->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->build());
     $dir = $doc->tempDirectory();
     $warnings = [];
     set_error_handler(function (int $no, string $str) use (&$warnings): bool {
@@ -61,7 +61,7 @@ it('throws when the output cannot be written', function (): void {
 });
 
 it('saves to a temporary file', function (): void {
-    $doc = (new Renderer())->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->setValue('customer', 'Acme')->build());
+    $doc = new Renderer()->apply(new TemplateProcessor(fixture('values.docx')), DocPlan::instructions()->setValue('customer', 'Acme')->build());
     $dir = $doc->tempDirectory();
 
     $path = $doc->save();

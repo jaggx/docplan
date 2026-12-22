@@ -44,7 +44,7 @@ it('embeds a repeated image once', function (): void {
 it('deletes temp files after save', function (): void {
     $base = tempnam(sys_get_temp_dir(), 'xtpl');
     $out = $base . '.docx';
-    $rendered = (new Renderer())->apply(
+    $rendered = new Renderer()->apply(
         new TemplateProcessor(fixture('images.docx')),
         DocPlan::instructions()->setImage('logo', Image::fromFile(fixture('pixel.png')))->build(),
     );
@@ -59,7 +59,7 @@ it('deletes temp files after save', function (): void {
 });
 
 it('deletes temp files when never saved', function (): void {
-    $rendered = (new Renderer())->apply(
+    $rendered = new Renderer()->apply(
         new TemplateProcessor(fixture('images.docx')),
         DocPlan::instructions()->setImage('logo', Image::fromFile(fixture('pixel.png')))->build(),
     );
@@ -90,7 +90,7 @@ it('deletes temp files when an op fails', function (): void {
         }
     };
 
-    $apply = fn() => (new Renderer(tempDirectory: $base))->apply($tp, DocPlan::instructions()
+    $apply = fn() => new Renderer(tempDirectory: $base)->apply($tp, DocPlan::instructions()
         ->setImage('logo', Image::fromFile(fixture('pixel.png')))
         ->cloneBlock('items', 2)
         ->build());
@@ -107,7 +107,7 @@ it('deletes temp files when an op fails', function (): void {
 
 it('enforces maxImageBytes before creating any temp file', function (): void {
     $base = privateTempBase();
-    $apply = fn() => (new Renderer(maxImageBytes: 10, tempDirectory: $base))->apply(
+    $apply = fn() => new Renderer(maxImageBytes: 10, tempDirectory: $base)->apply(
         new TemplateProcessor(fixture('images.docx')),
         DocPlan::instructions()->setImage('logo', Image::fromFile(fixture('pixel.png')))->build(),
     );
@@ -126,7 +126,7 @@ it('enforces maxImageBytes before creating any temp file', function (): void {
 
 it('creates temp files under a custom base directory', function (): void {
     $base = privateTempBase();
-    $rendered = (new Renderer(tempDirectory: $base))->apply(
+    $rendered = new Renderer(tempDirectory: $base)->apply(
         new TemplateProcessor(fixture('images.docx')),
         DocPlan::instructions()->setImage('logo', Image::fromFile(fixture('pixel.png')))->build(),
     );
@@ -140,7 +140,7 @@ it('creates temp files under a custom base directory', function (): void {
 });
 
 it('rejects a missing base directory', function (): void {
-    expect(fn() => (new Renderer(tempDirectory: '/nonexistent/xtpl'))->apply(
+    expect(fn() => new Renderer(tempDirectory: '/nonexistent/xtpl')->apply(
         new TemplateProcessor(fixture('images.docx')),
         DocPlan::instructions()->build(),
     ))->toThrow(RuntimeException::class, 'not a writable directory');

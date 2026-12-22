@@ -186,19 +186,19 @@ it('validates enums and colours', function (Closure $make, string $field): void 
 
 it('accepts every valid enum value', function (): void {
     foreach (['start', 'center', 'end', 'both'] as $alignment) {
-        expect((new CellSpec('x', alignment: $alignment))->alignment)->toBe($alignment);
+        expect(new CellSpec('x', alignment: $alignment)->alignment)->toBe($alignment);
     }
     foreach (['top', 'center', 'bottom'] as $valign) {
-        expect((new CellSpec('x', valign: $valign))->valign)->toBe($valign);
+        expect(new CellSpec('x', valign: $valign)->valign)->toBe($valign);
     }
-    expect((new RunSpec('x', color: 'c00000', size: 10.5))->color)->toBe('c00000');
+    expect(new RunSpec('x', color: 'c00000', size: 10.5)->color)->toBe('c00000');
 });
 
 it('serializes compactly', function (): void {
-    expect((new CellSpec('x'))->toArray())->toBe('x')
-        ->and((new CellSpec('x', alignment: 'end'))->toArray())->toBe(['content' => 'x', 'alignment' => 'end'])
-        ->and((new RowSpec([new CellSpec('x')]))->toArray())->toBe(['cells' => ['x']])
-        ->and((new RowSpec([new CellSpec('x')], height: 400, header: true))->toArray())
+    expect(new CellSpec('x')->toArray())->toBe('x')
+        ->and(new CellSpec('x', alignment: 'end')->toArray())->toBe(['content' => 'x', 'alignment' => 'end'])
+        ->and(new RowSpec([new CellSpec('x')])->toArray())->toBe(['cells' => ['x']])
+        ->and(new RowSpec([new CellSpec('x')], height: 400, header: true)->toArray())
         ->toBe(['cells' => ['x'], 'height' => 400, 'header' => true]);
 });
 
@@ -217,7 +217,7 @@ it('serializes cells with runs and spans', function (): void {
         'valign' => 'top',
         'colspan' => 2,
         'rowspan' => 3,
-    ])->and((new RunSpec('t', false, true, false, 9, '000000', 'Arial'))->toArray())->toBe([
+    ])->and(new RunSpec('t', false, true, false, 9, '000000', 'Arial')->toArray())->toBe([
         'text' => 't', 'bold' => false, 'italic' => true, 'underline' => false,
         'size' => 9, 'color' => '000000', 'font' => 'Arial',
     ]);
@@ -246,8 +246,8 @@ it('serializes a whole table', function (): void {
             'alignment' => 'center', 'cellMargin' => 80, 'layout' => 'fixed',
         ],
         'rows' => [['cells' => ['a']]],
-    ])->and((new TableSpec(new TableStyle(), [], [tableRow(new CellSpec('a'))]))->toArray())
+    ])->and(new TableSpec(new TableStyle(), [], [tableRow(new CellSpec('a'))])->toArray())
         ->toBe(['rows' => [['cells' => ['a']]]])
-        ->and((new TableSpec(null, [], [tableRow(new CellSpec('a'))]))->toArray())
+        ->and(new TableSpec(null, [], [tableRow(new CellSpec('a'))])->toArray())
         ->toBe(['rows' => [['cells' => ['a']]]]);
 });
