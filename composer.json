@@ -60,6 +60,6 @@
         "pestphp/pest": "^4",
         "pestphp/pest-plugin-type-coverage": "^4",
         "phpstan/phpstan": "^2",
-        "phpstan/phpstan-strict-rules": "^2"
+        "phpstan/phpstan-strict-rules": "^2.0.8"
     }
 }
